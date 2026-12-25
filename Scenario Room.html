@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Atlantic Command · Scenario Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071722;color:#edf4fc;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1060px;margin:auto;padding:6vh 28px}header,footer,.row{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+header,footer{color:#9fb7c9;font:12px Menlo,monospace;letter-spacing:1px;border-bottom:1px solid #304554;padding:16px 0}
+header b,small{color:#68ebcd}h1{font-size:clamp(28px,5vw,50px);letter-spacing:-.04em;margin:36px 0 0}
+p{color:#b7ccdb;margin:7px 0 24px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+a{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid #315166;border-radius:12px;background:#0e2535;overflow:hidden}
+a:hover,a:focus-visible{border-color:#66efcd;background:#143446}
+svg{background-color:#0c2030;background-image:linear-gradient(#30506555 1px,transparent 1px),linear-gradient(90deg,#30506555 1px,transparent 1px);background-size:26px 26px;width:100%;height:114px}
+section{padding:20px;display:flex;flex-direction:column;flex:1}
+small,.row{font:12px Menlo,monospace;letter-spacing:.5px}h2{margin:7px 0 0;font-size:25px}
+.row{margin-top:auto;color:#9fc1d8}.row strong{color:#79f1d0}footer{border-top:1px solid #304554;border-bottom:0;margin-top:30px}
+</style>
+<main><header><b>◈ NORTH ATLANTIC COMMAND</b><span>ICELAND BASIN &nbsp; / &nbsp; 14 OCT 1986</span></header>
+<h1>Choose your command</h1>
+<p>Four independent exercises. Start at 06:00 UTC and complete your orders by 15:00.</p>
+<nav id="choices"></nav>
+<footer>SIMULATED OPERATIONS · FICTIONAL DEPLOYMENTS<span>Offline · Keep all five HTML files together</span></footer></main>
+<script>
+const missions=[
+ ['Echo Passage','Single convoy','Bring two of three merchants through Gate Echo. Two frigates, one submarine and aircraft support the crossing.','2 frigates · 3 merchants','M50 80H112V61H145V45H167V26H171V45H190V58H221V37H243V56H289V42H315V25H319V42H341V65H384V54H391V67H425L410 91H76Z'],
+ ['Twin Passage','Split convoy','Protect both columns. Two ships must get through each gate. Losing a second merchant in either column ends the exercise.','4 frigates · 6 merchants','M36 54H90V34H142V23H161V47H211V39H240L224 63H48Z M218 86H266V65H320V50H338V77H388V66H436L419 95H231Z'],
+ ['Northern Shield','Carrier escort','Bring USS Nimitz through the centre gate. Launch fighters, strike aircraft and submarine patrols to protect both merchant columns.','CVW-8 · 86 aircraft · 6 merchants','M25 68H455L437 81H395L374 97H74L49 81H30Z M157 68V43H173V32H197V45H216V68Z M181 32V12H185V32ZM167 23H203V26H167Z M268 67L250 53H260L282 60H314L322 67Z M344 67L326 53H336L358 60H390L398 67Z'],
+ ['Iron Crossing','Battleship escort','Keep USS Iowa afloat, sink two destroyers and deliver two merchants per gate. Take command of the main guns and Harpoon battery.','9 main guns · 6 merchants','M22 78H374L455 69L437 92H60Z M135 78V62H200V50H230V31H258V78Z M152 62V31H169V62Z M187 58V30H200V58Z M239 35V11H243V35Z M211 20H266V24H211Z M78 78V62H112V78Z M83 69L39 59V55L83 65Z M279 78V55H310V67H328V60H360V78Z M307 62L356 48V52L307 66Z M358 67L408 54V58L358 71Z']
+];
+document.getElementById('choices').innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<a href="${title}.html"><svg viewBox="0 0 480 114" aria-hidden="true"><path fill="#8faec0" d="${path}"/><path stroke="#5be1cb" d="M23 98H457"/></svg><section><small>0${i+2} &nbsp; / &nbsp; ${role.toUpperCase()}</small><h2>${title}</h2><p>${goal}</p><div class="row"><span>${forces}</span><strong>Open ↗</strong></div></section></a>`).join('')
+</script></html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 185">
+<title>SH-60B Seahawk · side profile schematic</title>
+<defs>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#c0d0d5"/><stop offset=".65" stop-color="#859da8"/><stop offset="1" stop-color="#4f6573"/></linearGradient>
+ <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="#214055"/></pattern>
+</defs>
+<rect width="600" height="185" fill="#102637"/><rect width="600" height="185" fill="url(#grid)"/>
+<g stroke="#435968" stroke-linejoin="round" fill="url(#body)">
+ <path d="M285 91L146 77 86 68 61 25 45 23 58 77 73 87 182 104 283 132Z"/>
+ <path d="M75 69L103 73 107 80 29 80 27 75Z"/>
+ <path d="M199 103L239 82 289 75 404 79Q439 80 465 110L490 119Q499 128 481 135L445 140H284L258 130Z"/>
+ <path d="M250 86L279 66 320 60H360L383 78H342L327 85Z"/>
+ <path d="M230 70H340Q363 76 345 88H249Z"/>
+ <path d="M236 71L201 65 195 75 241 84" fill="#526876"/>
+ <path d="M319 62V44H331V62M301 46L318 39H335L349 46Z"/>
+ <path d="M321 41L98 37 80 42 306 45M337 41L560 37 580 42 347 45" fill="#aabec8"/>
+ <path d="M347 89H388V134H347ZM276 89H341V134H276Z" fill="none"/>
+ <path fill="#193345" d="M396 87L417 89 449 110H395ZM389 87H359V109H389ZM285 94H312V110H285ZM316 94H335V110H316Z"/>
+ <path d="M359 138Q371 155 417 145L420 139Z"/>
+ <path d="M239 127L219 146M400 134L417 154" stroke="#a3b7c1" stroke-width="5"/>
+ <g fill="#101c29" stroke-width="3"><circle cx="219" cy="150" r="8"/><circle cx="417" cy="155" r="11"/></g>
+ <path d="M254 125H335L353 130 346 136H252L242 130Z" fill="#647d8c"/>
+ <path d="M48 16L58 47 73 80M28 60L58 47 88 34" stroke="#b8c9ce" stroke-width="5"/>
+ <circle cx="58" cy="47" r="5"/>
+</g>
+<g font-family="monospace" font-weight="bold" fill="#203743"><text x="155" y="93" font-size="14">NAVY</text><text x="351" y="127" font-size="10">SH-60B</text></g>
+</svg>
