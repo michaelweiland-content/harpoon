@@ -12,11 +12,72 @@ svg{background-color:#0c2030;background-image:linear-gradient(#30506555 1px,tran
 section{padding:20px;display:flex;flex-direction:column;flex:1}
 small,.row{font:12px Menlo,monospace;letter-spacing:.5px}h2{margin:7px 0 0;font-size:25px}
 .row{margin-top:auto;color:#9fc1d8}.row strong{color:#79f1d0}footer{border-top:1px solid #304554;border-bottom:0;margin-top:30px}
+.guide{margin:0 0 22px;border:1px solid #39746f;border-radius:12px;background:#0c2531;color:#c3d6e2}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:16px 20px;color:#edf4fc;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";margin-left:auto;font:22px Menlo,monospace;color:#79f1d0}
+details[open]>summary:after{content:"−"}
+summary:hover,summary:focus-visible{color:#79f1d0}
+summary:focus-visible{outline:2px solid #79f1d0;outline-offset:-3px}
+.guide>summary{font-size:19px;color:#79f1d0}
+.guide>summary span{font-size:14px;font-weight:400;color:#b7ccdb}
+.guideBody{padding:0 20px 16px}
+.guide h3{font-size:18px;margin:0 0 6px;color:#fff}
+.guide ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));list-style:none;gap:12px;padding:0;margin:12px 0 18px}
+.guide li{padding:16px;background:#091d29;border-radius:8px;border-top:2px solid #478e87}
+.guide li small{display:block;margin-bottom:8px}
+.guide details{border-top:1px solid #315166}
+.guide details summary{padding:12px 0}
+.guide p{margin:0 0 14px;color:inherit;max-width:82ch}
+.guide b{color:#f2f8ff}
+.keys{display:flex;flex-wrap:wrap;gap:12px 22px;border-top:1px solid #315166;padding-top:16px;font-size:14px}
+kbd{display:inline-block;border:1px solid #527184;border-radius:4px;padding:2px 6px;margin-right:4px;font:13px Menlo,monospace;color:#fff;background:#071722}
+@media(max-width:600px){main{padding:20px 14px}.guide>summary span{display:none}.guideBody{padding:0 14px 14px}}
 </style>
 <main><header><b>◈ NORTH ATLANTIC COMMAND</b><span>ICELAND BASIN &nbsp; / &nbsp; 14 OCT 1986</span></header>
 <h1>Choose your command</h1>
 <p>Four independent exercises. Start at 06:00 UTC and complete your orders by 15:00.</p>
-<nav id="choices"></nav>
+<details class="guide">
+<summary>How to play <span>First mission, controls and flight operations</span></summary>
+<div class="guideBody">
+<h3>First command · Echo Passage</h3>
+<p>Start with the first card below. Two of your three merchant ships must reach Gate Echo by 15:00 UTC. They steer themselves. Your job is to keep the route clear.</p>
+<ol>
+<li><small>01 &nbsp; / &nbsp; PLAN</small><h3>Take command</h3>The game opens paused. Select <b>HMS Broadsword</b> on the chart or in the task force list. Use <b>Locate</b> to centre the chart on her.</li>
+<li><small>02 &nbsp; / &nbsp; ORDER</small><h3>Queue your first shot</h3>Choose <b>C-01</b> under <b>Track</b>. Check that <b>Exocet</b> is selected under <b>Weapon</b>, then click <b>Attack C-01</b> once. The order waits for a fresh hostile fix in range.</li>
+<li><small>03 &nbsp; / &nbsp; WATCH</small><h3>Start the clock</h3>Choose <b>60×</b> and press <b>Start</b>. Slow to <b>5×</b> during combat. Read the <b>Operations log</b> for the result. If the target survives, you can order another shot.</li>
+</ol>
+<details><summary>Read the chart and move your units</summary>
+<p>Squares mark friendly ships. Click a diamond to inspect a contact. Its report shows the latest identification, observation time and position uncertainty. Use <b>Unit details</b> for your own equipment and <b>Recognition guide</b> to compare classes.</p>
+<p>Drag to pan and scroll to zoom. Use <b>Measure</b> and click two points for distance, bearing and travel time. Green rings show radar coverage, violet shows sonar, amber shows weapon range and blue shows automatic defence.</p>
+<p>Select a unit, choose <b>Set course</b> and click open water. Adjust speed in knots, submarine depth in metres or aircraft altitude in feet. <b>Formation</b> brings a ship back to the convoy. <b>Auto</b> restores normal speed.</p>
+</details>
+<details><summary>Identify contacts and coordinate attacks</summary>
+<p>Look for <b>C</b> surface contacts, <b>S</b> submarines, <b>A</b> aircraft and <b>H</b> helicopters. Keep radar or sonar coverage on a contact to refresh its position. A stale track blocks firing.</p>
+<p>Click a contact to see compatible units, nearest first. Check each weapon’s range in nautical miles. <b>Select unit</b> lets you inspect a responder. <b>Attack</b>, <b>Queue attack</b> or <b>Launch &amp; attack</b> commits it. Surface escorts keep their course, so you may need to steer closer.</p>
+<p>For a joint attack, choose <b>Add a second unit</b> and then <b>Assign both</b> or <b>Launch &amp; attack with both</b>. Each unit fires when ready. To change a queued weapon, cancel the order and issue it again.</p>
+</details>
+<details><summary>Find submarines and protect the convoy</summary>
+<p>Keep <b>Sonar</b> on aboard HMS Conqueror. When an S track appears, select it, choose Conqueror and check for <b>Mk 24 Tigerfish</b> before ordering an attack. An airborne Orion can use <b>Drop buoy</b> over water to extend the search.</p>
+<p><b>Guard</b> uses limited defensive ammunition against incoming missiles. Torpedoes require a different response. Click the warning to select the threatened ship, check auto evasion and use the towed decoy if fitted. Wake-homing torpedoes ignore decoys.</p>
+<p>After a hit, open <b>Damage</b> to prioritise firefighting or flooding control. Crews can contain the damage, but lost hull strength stays lost.</p>
+</details>
+<details><summary>Launch aircraft, manage fuel and rearm</summary>
+<p>Open <b>Launch / Patrols</b> or select a ship’s flight deck. Choose <b>Loadout</b> before takeoff. <b>Launch to point</b> waits for a chart click. <b>Launch &amp; attack</b> sends the aircraft against the selected contact.</p>
+<p>For land-based Orions, open <b>Keflavík</b>, choose a patrol station or strike target and press <b>Prepare</b>. Launch the prepared aircraft when ready. Parked aircraft appear on the chart only after launch.</p>
+<p>Aircraft loiter after firing. Use <b>Recall</b> to bring them home early. At bingo fuel they return automatically to protect their reserve. After landing, let the clock run for servicing. Each base and ship has limited spare weapons.</p>
+</details>
+<details><summary>Command a carrier flight in Northern Shield</summary>
+<p>Select <b>USS Nimitz</b>, pick a squadron and open <b>Group launch</b>. Choose a flight size or tick individual aircraft. Pick a shared loadout and mission, then plot a station or select a compatible contact.</p>
+<p>For your first patrol, choose two F-14As with Sparrows and <b>Combat air patrol</b>. Launch them to intercept confirmed air contacts automatically. If the crew needs time to change weapons, <b>Prepare &amp; launch</b> sends the flight up when everyone is ready.</p>
+<p>Click any airborne aircraft to give it separate orders. Reopen <b>Group launch</b> to recall the whole flight, including members you redirected.</p>
+</details>
+<div class="keys" aria-label="Keyboard shortcuts">
+<span><kbd>Space</kbd> Start or pause</span><span><kbd>A</kbd> Attack or cancel order</span><span><kbd>Esc</kbd> Cancel plotting or skip combat view</span>
+</div>
+</div>
+</details>
+<nav id="choices" aria-label="Choose an exercise"></nav>
 <footer>SIMULATED OPERATIONS · FICTIONAL DEPLOYMENTS<span>Offline · Keep all five HTML files together</span></footer></main>
 <script>
 const missions=[
