@@ -1,6 +1,6 @@
 # North Atlantic Command · Iceland Basin
 
-Open **Scenario Room.html** in Finder to choose a mission. Keep it alongside the four games. Each game also links to the others under **Briefing**. A newly opened scenario starts paused.
+Open **index.html** in Finder to choose a mission. Keep it alongside the four games. Each game also links to the others under **Briefing**. A newly opened scenario starts paused.
 
 Double-click **Echo Passage.html** in Finder. It contains the engine, data, artwork, 3D library and speech. External reference links need an internet connection. **North Atlantic Command.html** remains the original version.
 
