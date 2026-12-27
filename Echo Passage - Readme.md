@@ -20,7 +20,7 @@ The opening contact stays in place. Difficulty changes enemy decisions and timin
 
 Open **Unit details** to see launcher status, current ammunition and starting stocks. Guns spend shells in bursts. The Mk 13 shares one firing cycle between Standard and Harpoon. Queued orders wait for their launcher while the track is valid. Guard uses the same missiles as manual air defence and can spend close-in gun ammunition. Damage can interrupt a mount or isolate a magazine and destroy rounds. Classified contacts show an estimate based on observed expenditure. See [October 1986 inventory sources](October%201986%20-%20Roster.md#ship-and-submarine-inventories).
 
-Aircraft launched together from one base or carrier share a chart symbol with a count. Click the symbol for individual commands. Outside 18 nautical miles from their group centre aircraft plot separately. Aircraft retain independent weapons, positions, fuel and return orders.
+Aircraft launched together from one base or carrier share a chart symbol with a count. Click the symbol or **Flight orders** on any member to command the whole launch. Choose a heading, plot a waypoint or assign one attack track. Use **Keep current orders** to change only speed or altitude. Blank fields retain individual settings. Review exceptions before applying orders. Aircraft without the right stores or fuel for an attack keep their orders, as do returning aircraft. Uncheck any member to exclude it, or click its name for individual commands. Outside 18 nautical miles from their group centre aircraft plot separately. Aircraft retain independent weapons, positions, fuel and return orders.
 
 ## Fleet exercises · Missions 08–10
 

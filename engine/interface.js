@@ -22,11 +22,6 @@ function chartFlights(){
  }
  return marks.map(p=>p.members?.length===1?p.members[0]:p)
 }
-function flightMembers(p){
- modal(p.sortie+' · '+p.members.length+' airborne','<p>Choose an aircraft for individual orders.</p>'+p.members.map((s,i)=>
-  '<div class="row"><button id="member'+i+'">'+s.name+'</button><small>'+s.mode+(s.target?' → '+s.target.id:'')+' · '+Math.round(s.fuel)+'% fuel · '+Math.round(s.altitude)+' ft · '+weaponName(s)+' × '+stock(s)+'</small></div>').join(''));
- p.members.forEach((s,i)=>$('member'+i).onclick=()=>{choose(s);$('extra').close()})
-}
 function symbolPoint(s,marks=chartFlights()){
  if(!airUnit(s))return s.fix||s;
  const mark=marks.find(p=>p.members?.includes(s))||s;
@@ -174,6 +169,7 @@ function recall(s){
  else {s.mode='Returning';s.cruise=s.normal}
  log('PATROL',s.name+' recalled.')
 }
+$('sortieOrders').onclick=()=>flightMembers(selected);
 $('steerGo').onclick=()=>{
  const s=selected,h=$('headingOrder');
  if(!s.kind||s.mode==='Ready'||finished||!h.reportValidity())return;
@@ -249,6 +245,8 @@ function ui(){
  $('play').textContent=run?'Ⅱ Pause':started?'▶ Resume':'▶ Start';$('status').textContent=run?'● '+speed+'×':finished?'Complete':'Ⅱ Paused';$('status').className=run?'mint':'amber';$('play').disabled=finished||!!shot?.demo;
  $('state').textContent=casualty(s)|| (s.evading>t?'Evading':patrol?s.mode:s.goal?'Independent':s.manual?'Manual speed':s.escort?'Formation':'Convoy');
  const sub=s.kind==='sub',plane=s.kind==='plane',units=sub?' m':' ft';
+ $('sortieOrders').hidden=!s.sortie||!deployed(s);
+ if(!$('sortieOrders').hidden)$('sortieOrders').textContent='Flight orders · '+s.sortie;
  $('steer').hidden=!patrol||s.mode==='Ready';
  $('hold').textContent=plane?'Orbit':'Hold';
  $('headingOrder').disabled=$('steerGo').disabled=$('hold').disabled=finished||!s.alive;
@@ -312,7 +310,7 @@ function ui(){
  }
  $('course').classList.toggle('active',plot);$('measure').classList.toggle('active',!!measuring);$('weather').classList.toggle('active',overlay);
  $('tip').hidden=!(plot||assisting||measuring);$('tip').textContent=(plot?'Choose an open-water waypoint':assisting?'Assign '+assisting.name+' a patrol point':'Click two positions for distance, bearing and ETA')+' · Esc cancels';
- if(basePlot){$('tip').hidden=false;$('tip').textContent='Plot a patrol station for '+basePlot.name+' · Esc cancels'}
+ if(basePlot){$('tip').hidden=false;$('tip').textContent=(basePlot.orders?'Plot a waypoint for ':'Plot a patrol station for ')+basePlot.name+' · Esc cancels'}
  $('baseOps').hidden=$('baseRoster').hidden=hunt;
  $('baseRoster').textContent='✈ Keflavík · '+baseSummary(keflavik);
  $('trackLink').disabled=!a;

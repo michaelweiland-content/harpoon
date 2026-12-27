@@ -10,6 +10,10 @@ const onRamp=v=>commandable(v)&&v.mode==='Ready';
 const baseSummary=base=>basedFlights(base).filter(onRamp).length+' / '+basedFlights(base).filter(v=>v.alive).length+' ready';
 function plotStation(p){
  const s=basePlot;
+ if(s.orders){
+  if(depth(p)<=0){$('tip').textContent='Choose a waypoint over open water · Esc cancels';return}
+  basePlot=null;s.orders(p);return
+ }
  if(s.flight){
   if(depth(p)<=0){$('tip').textContent='Choose a station over open water · Esc cancels';return}
   basePlot=null;s.flight.point=p;flightPanel(s.flight.host,s.flight);return

@@ -111,8 +111,20 @@ if(carrier){
  const grouped=chartFlights().find(m=>m.sortie===cap[0].sortie);
  assert.equal(grouped.members.length,4);
  flightMembers(grouped);$('member2').onclick();assert.equal(selected,cap[2]);
+ $('sortieOrders').onclick();
+ $('flightAction').value='heading';$('flightBearing').value='125';
+ $('flightKnots').value='450';$('flightFeet').value='12000';
+ $('includeWing3').checked=false;$('flightSend').onclick();
+ assert(cap.slice(0,3).every(v=>v.mode==='Steering'&&v.steer===125&&v.cruise===450&&v.level===12000));
+ assert.equal(cap[3].mode,'Transit');
  const old=cap[2].x;cap[2].x+=60;assert(chartFlights().includes(cap[2]));cap[2].x=old;
+ flightMembers(cap[0]);$('flightAction').value='point';$('flightPlot').onclick();
+ plotStation(project(host,90,5));$('flightSend').onclick();
+ assert(cap.every(v=>v.mode==='Transit'&&dist(v.goal,host)<5.1));
  recall(cap[1]);assert.equal(cap[1].mode,'Returning');assert.equal(cap[0].mode,'Transit');
+ flightMembers(cap[0]);assert($('includeWing1').disabled);
+ $('flightKnots').value='470';$('flightSend').onclick();
+ assert.equal(cap[0].cruise,470);assert.equal(cap[1].mode,'Returning');assert.equal(cap[1].cruise,cap[1].normal);
  flightPanel(host);$('wingControl2').onclick();assert.equal(selected,cap[2]);
  host.group=4;
  const strike=groupDraft(host);
@@ -235,6 +247,22 @@ basePanel();unlock=()=>{};$('launchPair').onclick();
 assert.equal(assets.filter(deployed).length,5);
 assert.equal(new Set(basedFlights(keflavik).map(v=>v.goal.y)).size,2);
 S=3;assert.equal(chartFlights().find(v=>v.base===keflavik).members.length,4);
+{
+ const wing=basedFlights(keflavik),a=focus;
+ wing[2].ammo=0;wing[3].fuel=1;
+ flightMembers(wing[0]);$('flightAction').value='attack';$('flightContact').value=a.id;
+ $('flightSend').onclick();
+ assert.equal(a.orders.size,2);
+ assert(wing.slice(0,2).every(v=>a.orders.has(v)&&v.target===a));
+ assert(!wing[2].target&&!wing[3].target);
+ flightMembers(wing[0]);$('flightFeet').value='9000';$('flightSend').onclick();
+ assert.equal(wing[0].level,9000);assert.equal(a.orders.size,2);
+ choose(wing[0]);$('headingOrder').reportValidity=()=>true;$('headingOrder').value='90';$('steerGo').onclick();
+ assert(!wing[0].target&&wing[1].target===a);
+ flightMembers(wing[1]);$('flightAction').value='heading';$('flightBearing').value='250';
+ $('flightSend').onclick();assert.equal(a.orders.size,0);
+ wing[3].fuel=100
+}
 for(let n=0;n<300&&!finished;n++)tick(1);
 reset();for(const v of merchants().slice(0,4))v.x=gate.x;assert.equal(missionResult(),'');
 merchants()[4].x=gate.x;assert.equal(missionResult(),'Passage secured');

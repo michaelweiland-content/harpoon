@@ -48,7 +48,7 @@ s=s.replace('<div id=vertical hidden>', '<div id=defence><div class=row><button 
 s=s.replace('<div id=vertical hidden>', '<div id=steer hidden><label for=headingOrder>Heading °T</label><input id=headingOrder type=number step=1 min=0 max=359 required><button id=steerGo>Steer</button><button id=hold>Hold</button></div><div id=vertical hidden>')
 s=s.replace('<div id=dock>', '<div id=dock><button id=baseOps>✈ Keflavík</button>')
 s=s.replace('<div id=fleet></div>','<div id=fleet></div><button id=baseRoster></button><div id=turns></div>')
-s=s.replace('<div id=steer hidden>', '<button id=cap hidden></button><div id=hawkSensors hidden><small id=hawkNote></small><div class=row><button id=esm></button><button id=mad></button></div></div><div id=fuelReadout hidden></div><div id=steer hidden>')
+s=s.replace('<div id=steer hidden>', '<button id=sortieOrders hidden></button><button id=cap hidden></button><div id=hawkSensors hidden><small id=hawkNote></small><div class=row><button id=esm></button><button id=mad></button></div></div><div id=fuelReadout hidden></div><div id=steer hidden>')
 s+=get('base.js')+get('groups.js')+get('interface.js')+'\n</script></html>'
 s=s.replace("['F88','FFG-36'].includes(v.id)", "['F88','FFG-36','FFG-40','FFG-39'].includes(v.id)")
 s=s.replace("if(match&&credits[v.id]){","if(match&&v.id===flagshipId){details=archiveImage(v.id)}else if(match&&credits[v.id]){")
