@@ -47,19 +47,23 @@ function launchThreat(a,s,name,wake=false){
  rounds.push({x:a.x,y:a.y,age:0,from:a,to:s,wake,weapon:{type:'subAttack',name}})
 }
 function counterfire(a){
- if(a.responded||!a.inbound||!a.alive)return;
+ if(t<(a.respondAfter||0)||!a.inbound||!operational(a))return;
  const sub=assets[0];
- if((a.id==='S-01'||a.id==='S-03')&&sub.alive&&dist(a,sub)<12){
-  a.responded=true;launchThreat(a,sub,'SET-65')
+ if((a.id==='S-01'||a.id==='S-03')&&sub.alive&&expend(a,readyBattery(a,"asw",dist(a,sub)))){
+  a.respondAfter=t+challenge.interval;launchThreat(a,sub,'SET-65')
  }
  if(a.id==='S-02'){
   const ship=escorts().filter(s=>s.alive).sort((x,y)=>dist(x,a)-dist(y,a))[0];
-  if(ship&&dist(ship,a)<10){a.responded=true;launchThreat(a,ship,'SAET-60')}
+  if(ship&&expend(a,readyBattery(a,"torpedo",dist(a,ship)))){a.respondAfter=t+challenge.interval;launchThreat(a,ship,'SAET-60')}
  }
 }
 function torpedoDefence(r){
  if(!r.ours){
   warning(r);
+  if(!r.rocketed&&r.to.guard&&operational(r.to)&&dist(r,r.to)<1.4&&expend(r.to,readyBattery(r.to,'rocket'))){
+   r.rocketed=true;log('DEFENCE',r.to.name+' · defensive rocket salvo.',amber);
+   if(random()<.18){resolve(r,'Miss');return true}
+  }
   if(!r.wake&&r.to.towing&&!r.tested&&dist(r,r.to)<1.6){
    r.tested=true;
    if(random()<.55){log('DEFENCE',r.to.name+' · acoustic decoy drew the torpedo away.',mint);resolve(r,'Miss');return true}
@@ -68,13 +72,11 @@ function torpedoDefence(r){
  }else if(!r.tested&&dist(r,r.to)<1.4){
   r.tested=true;
   const a=r.to;
-  if(a.id==='S-02'&&!a.spent){
-   a.spent=true;
+  if(expend(a,readyBattery(a,'decoy'))){
    if(a.seen)log('SONAR',a.id+' · possible decoy.',amber);
    if(random()<.36){resolve(r,'Miss');return true}
   }
-  if(!a.submerged&&!a.spent){
-   a.spent=true;
+  if(!a.submerged&&(hunt?!r.wake&&a.model!=='SL7':expend(a,readyBattery(a,'rocket')))){
    log('CONTACT',a.id+(hunt?' · torpedo countermeasures.':' · defensive rocket salvo.'),amber);
    if(random()<.18){resolve(r,'Miss');return true}
   }
@@ -157,6 +159,7 @@ function visualReport(a){
 function inspect(v){
  showRecord(v);
  const sheet=$('sheet');
+ sheet.insertAdjacentHTML('beforeend',magazineRecord(v));
  if(!targets.includes(v)){sheet.insertAdjacentHTML('beforeend',defenceInfo(v.id));if(v.magazine){
   sheet.insertAdjacentHTML('afterbegin','<div id="recordDeck"></div>');
   renderDeck($('recordDeck'),v,true)
@@ -199,15 +202,22 @@ function inspect(v){
   const responders=group(),launching=responders.some(v=>v.reserve);
   $('engage').textContent=responders.length>1?(launching?'Launch & attack with both':'Assign both'):launching?'Launch & attack':v.known&&responders[0].distance<=responders[0].m.radius?'Attack':'Queue attack';
   $('takeUnit').textContent=responders.length>1?'Select first unit':'Select unit';
-  $('responseNote').textContent=(!v.known?'Waiting for identification. ':'')+responders.map(({s,m,distance})=>s.name+' · '+m.name+' · '+m.radius+' NM · '+(distance<=m.radius?'In range':s.kind?'Closes on the fix':'Set course to close or wait')).join(' / ')
+  $('responseNote').textContent=(!v.known?'Waiting for identification. ':'')+responders.map(({s,m,distance})=>s.name+' · '+m.name+' · '+m.radius+' NM · '+(waitForMount(s,m)?mountState(s,m):distance<=m.radius?'In range':s.kind?'Closes on the fix':'Set course to close or wait')).join(' / ')
  }
  primary.onchange=second.onchange=update;update();
  function select(attack){
   const chosen=group();
+  const launching=chosen.filter(v=>v.reserve&&airUnit(v.s)).map(v=>v.s);
   $('file').close();focus=v;
   for(const {s,m} of (attack?chosen.slice().reverse():chosen.slice(0,1))){
    choose(s);s.mount=m.i;ui();
    if(attack)$('fire').click()
+  }
+  if(attack&&launching.length===2&&launching.every(s=>deployed(s)&&s.base===launching[0].base)){
+   const host=launching[0].base;
+   const name='Strike flight '+(host.sortieNo=(host.sortieNo||0)+1);
+   for(const s of launching)s.sortie=name;
+   ui()
   }
  }
  $('takeUnit').onclick=()=>select(false);$('engage').onclick=()=>select(true)

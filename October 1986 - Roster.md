@@ -61,6 +61,26 @@ These are class references. They do not confirm readiness, modifications or stor
 
 The [53-65K](https://weaponsystems.net/system/1393-Type%2053-65) is modelled as wake-homing. Towed acoustic decoys affect acoustic seekers only. A Victor under attack may respond against Conqueror with SET-65. No historical engagement is implied.
 
+## Ship and submarine inventories
+
+All nine playable scenarios use the same reference loads. Individual units keep separate magazines. No ship-specific loading returns for 14 October were established. Class fit means nominal equipment capacity, ready tubes count only the loaded weapons, typical denotes a reported mix and estimate denotes a scenario allocation.
+
+| Hulls | Basis for the exercise load |
+|---|---|
+| Underwood, Doyle, Halyburton | The [Perry class](https://weaponsystems.net/system/1594-Oliver%2BHazard%2BPerry%2Bclass) uses a shared Mk 13 with a typical four Harpoons and 36 SM-1MR. Six Mk 46 in the tubes. The [Mk 75](https://www.navweaps.com/Weapons/WNUS_3-62_mk75.php) has 80 ready rounds within an estimated 600. |
+| Broadsword | [Batch 1 and refits](https://www.navypedia.org/ships/uk/brit_fr_broadsword.htm) support four MM38, two six-round Sea Wolf launchers with 60 total and two triple STWS mounts. Six Mk 46 assumed. |
+| Conqueror | [1984–85 refit](https://www.navypedia.org/ships/uk/brit_ss_valiant.htm) supports four Sub-Harpoons within 26 weapons. The eight Mk 8 and fourteen Tigerfish split is estimated. |
+| Nimitz | [1983–84 refit](https://navypedia.org/ships/usa/us_cv_nimitz.htm) gives three eight-round Sea Sparrow launchers and three Phalanx. Air wing stores are separate. |
+| Iowa | [1984 fit](https://nbr.pacificbattleship.com/ships/BB-61) gives 16 Harpoons and 32 Tomahawks. Eight anti-ship variants are assumed. The remaining 24 are unavailable. The [OP 769 class plan](https://www.navweaps.com/Weapons/WNUS_16-50_mk7.php) gives 1,220 main battery positions. The scenario assumes full stowage. |
+| Otlichnyy, Otchayannyy, Sovremennyy | [Project 956](https://www.navypedia.org/ships/russia/ru_dd_sovremennyy.htm) gives eight Moskit, 48 Uragan, four 533 mm tubes and four AK-630. [AK-130 stowage](https://www.navweaps.com/Weapons/WNRussian_51-70_ak130.php) gives 500 shells per gun across four barrels. |
+| Kirov | [Project 1144 lead hull](https://www.navypedia.org/ships/russia/ru_cr_kirov80.htm) supplies 20 Granit, 96 Fort, 40 Osa-M, ten Metel and ten 533 mm tubes. The exercise omits the uncertain Kinzhal fit. |
+| Slava | [Project 1164](https://www.navypedia.org/ships/russia/ru_cr_slava.htm) gives 16 Bazalt, 64 Fort and 40 Osa-M. Recognition guide only. |
+| K-481 and additional Victor I | [Project 671](https://lynceans.org/wp-content/uploads/2015/09/Part-3_Russia-60-yrs-of-marine-nuc-power.pdf#page=100) has six tubes and 18 weapons. Ten 53-65K and eight SET-65 are assumed. |
+| K-457 | [Project 667B](https://navypedia.org/ships/russia/ru_ss_k279.htm) lists 12 large and four small tube weapons. The mission assigns eight SAET-60, four SET-65 and four MG-44 decoys. Strategic missiles are excluded. |
+| Convoy and SL-7 transports | Unarmed in these exercises. |
+
+Gun and close-in ammunition, defensive rockets and torpedo mixes without a documented count are estimates. Firing cycles, burst size, ranges, defensive success, ready-rack replenishment and repairs are gameplay parameters. Multiple mounts can share a pooled stock. The simulation does not resolve individual stowage compartments or firing arcs.
+
 ## Simulation limits
 
 Surface weapons, air-defence missiles and anti-submarine torpedoes are selectable. Guard abstracts air defence. Sensor range, contact identification, engagement rules, patrol endurance, magazine budgets, buoy count and listening time are game parameters. The guide lists additional equipment that has no independent control in this mission. Ocean conditions use October climatology and synthetic weather. Confirming individual refits and loads would require dated ship records, flight logs or installation and stores returns.

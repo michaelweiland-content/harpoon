@@ -79,6 +79,10 @@ function basePanel(base=keflavik){
  const launch=group=>{
   if(group.some(s=>missionProblem(s,s.plan)))return;
   unlock();group.forEach(flyPlan);
+  if(group.length>1){
+   const name='Orion flight '+(base.sortieNo=(base.sortieNo||0)+1);
+   group.forEach(s=>s.sortie=name)
+  }
   const lead=group[0],mount=lead.mount;choose(lead);lead.mount=mount;ui();$('extra').close()
  };
  $('launchPair').disabled=prepared.length<2;

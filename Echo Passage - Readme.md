@@ -14,7 +14,13 @@ Choose Low, Medium or High on each card in **index.html**, then click **Open**. 
 | Medium | Original schedule | 12 minutes | Original scenario balance. |
 | High | 35% earlier | 6 minutes | Seeks gaps in the screen and can engage escorts before reaching the convoy. Submarines close faster. |
 
-The opening contact stays in place. On High each destroyer has two opportunities to intercept incoming missiles, separated by at least 45 simulated seconds. Coordinate attacks through the contact report. These are exercise settings. Your force, weapons, mission objectives and deadline stay the same.
+The opening contact stays in place. Difficulty changes enemy decisions and timing. Ship and submarine loads stay the same across difficulty levels and sides.
+
+## Weapons and flights
+
+Open **Unit details** to see launcher status, current ammunition and starting stocks. Guns spend shells in bursts. The Mk 13 shares one firing cycle between Standard and Harpoon. Queued orders wait for their launcher while the track is valid. Guard uses the same missiles as manual air defence and can spend close-in gun ammunition. Damage can interrupt a mount or isolate a magazine and destroy rounds. Classified contacts show an estimate based on observed expenditure. See [October 1986 inventory sources](October%201986%20-%20Roster.md#ship-and-submarine-inventories).
+
+Aircraft launched together from one base or carrier share a chart symbol with a count. Click the symbol for individual commands. Outside 18 nautical miles from their group centre aircraft plot separately. Aircraft retain independent weapons, positions, fuel and return orders.
 
 ## Fleet exercises · Missions 08–10
 
@@ -50,8 +56,8 @@ These two fictional October 1986 exercises use the same chart, sensors, weapon c
 
 - Launch a Ka-27PL from each destroyer for radar searches. Use Set course and increase altitude to widen coverage. These scouts are unarmed. Recall returns each to its own ship for servicing.
 - Maintain radar or sonar contact to classify ships. Use the contact report to assign one or two responders. A destroyer keeps its navigation orders. K-481 closes on its assigned contact.
-- Each destroyer has eight Moskit shots, six gun salvos and six shared Uragan air-defence shots. American A-6E flights appear as A tracks. Guard spends rounds automatically against incoming missiles.
-- The American wing is represented by strike sorties. Difficulty affects carrier speed, air attacks, escort fire and interception. Positions, detached aircraft, timing and combat values are game assumptions.
+- Each destroyer has eight Moskit missiles, 2,000 AK-130 shells and 48 Uragan missiles. American A-6E flights appear as A tracks. Guard spends rounds automatically against incoming missiles.
+- The American wing is represented by strike sorties. Difficulty affects carrier speed, air attacks, and escort fire. Positions, detached aircraft, timing and combat values are game assumptions.
 
 ## Northern Shield · Mission 04
 
@@ -216,7 +222,7 @@ The first underwater contact normally appears about five simulated minutes into 
 - Both frigates have Mk 46 torpedoes. Queue the attack and plot your own course to close. The escorts keep their existing navigation orders.
 - A Lynx carrying Mk 46 can attack a shared fix. Choose its weapon aboard Broadsword before deployment. Use Recall to change loads. It can spot an exposed mast with radar but has no dipping sonar.
 - The Orion can carry Mk 46 torpedoes, drop sonobuoys and pick up magnetic clues at low altitude. Mast and magnetic cues help locate a contact. Sustained acoustic reports establish its class and hostility.
-- The Victor I threatens the convoy. The Delta I tries to pass unseen. Guard does not intercept underwater weapons. See the Recognition guide for both class diagrams.
+- The Victor I threatens the convoy. The Delta I tries to pass unseen. Missile defence cannot intercept underwater weapons. Equipped Soviet ships can fire defensive RBU salvos. See the Recognition guide for both class diagrams.
 
 ## Speed, vertical orders and weapons
 
@@ -233,13 +239,13 @@ The [1982 Conqueror profile](https://commons.wikimedia.org/wiki/File:Churchill-c
 
 Open Recognition guide to browse the eight photographs, a Seahawk schematic, a British submarine profile and two Soviet class schematics, then click Full photo or Full profile to inspect the entire frame. The four Soviet surface hulls are identified individually in the guide. The report uses a class example until a ship is visually identified. The P-3C photo dates to about 1988. The Lynx photo shows a HAS.2 aboard HMS Amazon. Neither identifies an aircraft assigned to the scenario.
 
-The selector includes surface weapons, anti-aircraft missiles and ASW torpedoes. The guide also lists the ships’ air defence and submarine equipment. Guard abstracts interception into defensive actions. It does not reproduce a magazine count.
+The selector includes surface weapons, anti-aircraft missiles and ASW torpedoes. The guide also lists the ships’ air defence and submarine equipment. Guard expends individual missiles and bursts of close-in gun ammunition.
 
 | Unit | Weapons | Reference |
 |---|---|---|
 | HMS Broadsword | MM38 Exocet, 40 mm Bofors, Mk 46, Sea Wolf | [1986 Navy Days programme](https://britishempire.co.uk/article/plymouth/1986navydays.pdf#page=15) |
 | USS Underwood | RGM-84 Harpoon, 76 mm Mk 75, Mk 46, SM-1MR | [US Naval History and Heritage Command](https://www.history.navy.mil/research/histories/ship-histories/danfs/u/underwood-ffg-36.html) |
-| HMS Conqueror, S48 | Mk 8 Mod 4 and Mk 24 Tigerfish | [Boat history](https://rnsubs.co.uk/index.php?PageID=925) · [Torpedo service](https://www.navweaps.com/Weapons/WTBR_PostWWII.php) |
+| HMS Conqueror, S48 | Mk 8 Mod 4, Mk 24 Tigerfish and Sub-Harpoon | [Boat history](https://rnsubs.co.uk/index.php?PageID=925) · [Torpedo service](https://www.navweaps.com/Weapons/WTBR_PostWWII.php) |
 | Westland Lynx HAS.2 | Sea Skua or Mk 46 | [Royal Navy Lynx history](https://www.navylookout.com/in-focus-the-wildcat-multi-role-helicopter-in-service-with-the-royal-navy/) |
 | VP-8 P-3C Orion Update II.5 | AGM-84 Harpoon and Mk 46 | [FAS variant history](https://man.fas.org/dod-101/sys/ac/p-3.htm) |
 | Sovremenny class | 3M80 Moskit | [Project 956](https://www.navypedia.org/ships/russia/ru_dd_sovremennyy.htm) |

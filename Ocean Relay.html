@@ -531,7 +531,7 @@ const scenario='sealift';
 const difficultyProfiles={
  low:{name:'Low',arrival:1.25,decision:180,engage:12,interval:1200,withdraw:65,helo:600,subSpeed:8,subRange:2.5,guardWeight:0},
  medium:{name:'Medium',arrival:1,decision:90,engage:17,interval:720,withdraw:52,helo:150,subSpeed:12,subRange:4,guardWeight:4},
- high:{name:'High',arrival:.65,decision:30,engage:24,interval:360,withdraw:35,helo:60,subSpeed:16,subRange:6,guardWeight:8,intercepts:2,engageScreen:true}
+ high:{name:'High',arrival:.65,decision:30,engage:24,interval:360,withdraw:35,helo:60,subSpeed:16,subRange:6,guardWeight:8,engageScreen:true}
 };
 const requestedLevel=typeof location==='undefined'?null:new URLSearchParams(location.search).get('difficulty');
 let difficulty=Object.hasOwn(difficultyProfiles,requestedLevel)?requestedLevel:'medium';
@@ -622,26 +622,14 @@ function radarReach(s,a){
  const horizon=2.23*(Math.sqrt(height)+Math.sqrt(target));
  return Math.min(horizon,s.airframe==='hawkeye'?78:s.kind==='plane'?52:seahawk(s)?32:s.kind==='helo'?(hunt?40:24):27)*(1-.22*weatherAt(s).rain)
 }
-// Historical weapon families with independent, deliberately abstract mission budgets.
+// Aircraft are loaded from their host's aviation stores.
 const weaponSystems={
  seahawk:[['Mk 46 · ASW',2,2,'asw']],
- F88:[['MM38 Exocet',4,21,'missile'],['40 mm Bofors',8,4,'gun']],
- 'FFG-36':[['RGM-84 Harpoon',4,34,'missile'],['Mk 75 · 76 mm',8,7,'gun']],
- sub:[['Mk 8 Mod 4',3,2.46,'torpedo']],
- helo:[['Sea Skua',4,12,'missile']],
- plane:[['AGM-84 Harpoon',2,30,'missile']]
+ helo:[['Sea Skua',4,12,'missile'],['Mk 46 · ASW',2,2,'asw']],
+ plane:[['AGM-84 Harpoon',2,30,'missile'],['Mk 46 · ASW',8,2,'asw']]
 };
-const antiSub={
- F88:['Mk 46 · STWS',4,5,'asw'],
- 'FFG-36':['Mk 46 · Mk 32',4,5,'asw'],
- sub:['Mk 24 Tigerfish',3,10,'asw'],
- helo:['Mk 46 · ASW',2,2,'asw'],
- plane:['Mk 46 · ASW',8,2,'asw']
-};
-for(const key in antiSub)weaponSystems[key].push(antiSub[key]);
-weaponSystems.F88.push(['Sea Wolf',2,5,'sam']);
-weaponSystems['FFG-36'].push(['SM-1MR',2,24,'sam']);
 function mounts(s){
+ if(s.manualWeapons)return s.manualWeapons;
  return weaponSystems[aircraftType(s)||s.id].map(([name,max,radius,type],i)=>{
   const store=type==='sam'&&!airUnit(s)?'def':type==='asw'?'aswAmmo':i?'reserve':'ammo';
   return {name,max:airUnit(s)?flightFit(s)[store]:max,radius,type,store}
@@ -761,13 +749,13 @@ function reset(){
  }));
  ships=[...screen,...convoy].map(([name,id,dx,dy,lane],i)=>{
   const escort=i<screen.length;
-  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId||id==='BB-61',radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,ammo:4,def:2,requested:15,manual:false}
+  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId||id==='BB-61',radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,requested:15,manual:false}
  });
  // C-03 (Slava) was in the Mediterranean. Keep the archive ID reserved.
  buoys=[];
- targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:twin?4:2,reload:0}));
- if(station)targets.push({...unit('C-05',410,464,270,17),id:'C-05',start:6800,index:3,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:20,reload:0});
- for(const host of targets){host.intercepts=challenge.intercepts||0;host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
+ targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,reload:0}));
+ if(station)targets.push({...unit('C-05',410,464,270,17),id:'C-05',start:6800,index:3,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,reload:0});
+ for(const host of targets){host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
  seedBoats();
  targets.push({...unit('A-01',310,388,180,305),id:'A-01',air:true,start:1900,last:-9999,sweeps:0,known:false});
  if(twin)targets.push({...unit('A-02',384,377,180,305),id:'A-02',air:true,start:14600,last:-9999,sweeps:0,known:false});
@@ -787,10 +775,9 @@ function reset(){
   assets.push({...unit('Seahawk '+host.id.slice(4),x,y,heading,0),kind:'helo',airframe:'seahawk',base:host,mode:'Ready',goal:{x,y},cruise:125,endurance:3,depth:0,radar:true,sonar:false,ammo:0,esm:true,mad:true})
  }
  if(carrier)embarkWing(flagship());
- for(const v of [...escorts(),...assets]){v.mount=0;const systems=mounts(v);v.reserve=0;for(const m of systems)v[m.store]=m.max}
+ fitMagazines();
+ for(const v of [...escorts(),...assets]){v.mount=0;if(v.battery)continue;const systems=mounts(v);v.reserve=0;for(const m of systems)v[m.store]=m.max}
  for(const v of assets.filter(buoyCarrier)){v.buoys=flightFit(v).buoys;if(aircraftType(v)==='plane')v.base=keflavik}
- if(station)iowaShip().def=6;
- if(battle)flagship().def=6;
  resetStores();assets[0].mode='Formation';
  assets.forEach((v,i)=>{v.level=defaultLevel(v);v.altitude=0;v.normal=v.cruise});
  focus=targets[0];Object.assign(focus,{seen:true,last:0,fix:{x:focus.x-1,y:focus.y+2},error:4});
@@ -907,17 +894,18 @@ function sink(s){
  if(assisting&&!assisting.alive)assisting=null;
  replaceSelection()
 }
-const ready=(s,a)=>(s?.escort||s?.kind&&s.target===a&&(s.kind==='sub'||s.altitude>0))&&commandable(s)&&compatible(s,a,orderSlot(s,a))&&!a.lost&&stock(s,orderSlot(s,a))>0&&a?.known&&a.alive&&!inFlight(s,a)&&t-a.last<120&&dist(s,a.fix)<=loadout(s,orderSlot(s,a)).radius;
+const ready=(s,a)=>(s?.escort||s?.kind&&s.target===a&&(s.kind==='sub'||s.altitude>0))&&commandable(s)&&compatible(s,a,orderSlot(s,a))&&!a.lost&&!waitForMount(s,loadout(s,orderSlot(s,a)))&&stock(s,orderSlot(s,a))>0&&a?.known&&a.alive&&!inFlight(s,a)&&t-a.last<120&&dist(s,a.fix)<=loadout(s,orderSlot(s,a)).radius;
 const canFire=()=>ready(selected,focus);
 function launch(s,a){
  if(!ready(s,a))return;
- const weapon=loadout(s,orderSlot(s,a));s[weapon.store]--;releaseOrder(a,s,true);alertSpeed();
+ const weapon=loadout(s,orderSlot(s,a));if(!expend(s,weapon))return;releaseOrder(a,s,true);alertSpeed();
  const r={x:s.x,y:s.y,from:s,to:a,ours:true,age:0};
  r.weapon=weapon;r.torpedo=['torpedo','asw'].includes(weapon.type);
  if(weapon.type==='bomb'){
   r.course=bearing(s,a.fix);r.duration=Math.max(3,Math.sqrt(s.altitude/16));r.rate=dist(s,a.fix)/r.duration
  }
- if(weapon.type==='torpedo'){
+ if(weapon.name==='53-65K')r.wake=true;
+ else if(weapon.type==='torpedo'){
   // Freeze the game track at launch. Later observations cannot steer a Mk 8.
   const aim=project(a.fix,a.heading,dist(s,a.fix)*a.speed/45.5);
   r.course=bearing(s,aim);r.end=project(s,r.course,weapon.radius)
@@ -930,36 +918,38 @@ function opponent(a,dt){
  if(hunt)return huntOpponent(a,dt);
  if(a.helix)return helixPatrol(a,dt);
  if(a.air)return airPass(a,dt);
+ if(!operational(a))return;
  if(a.submerged)return boatPatrol(a,dt);
  const m=merchants();if(flagshipId&&flagship().alive)m.push(flagship());if(station&&iowaShip().alive)m.push(iowaShip());if(!m.length)return;
  if(t>=a.nextDecision||!a.prey?.alive){
  a.nextDecision=t+challenge.decision;
- const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&s.def&&dist(s,v)<10).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
+ const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&guardWeapons(s).some(m=>dist(s,v)<guardRadius(m))).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
  a.prey=m.sort((x,y)=>score(x)-score(y))[0];
  const threat=escorts().some(s=>dist(a,s)<15);
- a.mode=a.hp<challenge.withdraw||!a.ammo?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
+ a.mode=a.hp<challenge.withdraw||(!a.ammo&&!a.reserve)?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
  }
  deckCycle(a);
  const prey=a.prey,side=a.index%2?-1:1;
  const goal=a.mode==='Withdraw'?project(a,bearing(prey,a),8):a.mode==='Evade'?project(a,bearing(a,prey)+90*side,4):a.mode==='Flank'?project(prey,side*110,10):prey;
  advance(a,goal,a.mode==='Approach'?18:25,dt);
- if(!a.ammo||a.hp<challenge.withdraw||t<a.reload)return;
+ if(a.hp<challenge.withdraw||t<a.reload)return;
  const canEngage=v=>dist(a,v)<Math.min(challenge.engage,radarReach(a,v))&&clearPath(a,v);
  const v=canEngage(prey)?prey:challenge.engageScreen&&escorts().filter(operational).sort((l,r)=>dist(a,l)-dist(a,r)).find(canEngage);
  if(v){
- a.known=a.fired=true;a.ammo--;a.reload=t+challenge.interval;a.nextDecision=t;
+ const weapon=surfaceShot(a,v);if(!expend(a,weapon))return;
+ a.known=a.fired=true;a.reload=t+challenge.interval;a.nextDecision=t;
  Object.assign(a,{seen:true,fix:{x:a.x,y:a.y},last:t,error:.5});
- rounds.push({x:a.x,y:a.y,to:v,from:a,age:0,weapon:{name:fit(a.id).attack,type:'missile'}});alertSpeed();
- log('WARNING',a.id+' fired '+(a.classified?fit(a.id).attack:'a missile')+' at '+v.name+'!',red);say('Incoming missile.');tone(520,.4,0,940)
+ rounds.push({x:a.x,y:a.y,to:v,from:a,age:0,weapon});alertSpeed();
+ log('WARNING',a.id+' fired '+(a.classified?weapon.name:weapon.type==='gun'?'guns':'a missile')+' at '+v.name+'!',red);if(weapon.type==='missile')say('Incoming missile.');tone(520,.4,0,940)
  }
 }
 function resolve(r,result){
  r.outcome=result;
  if(result==='Hit'){
  const s=r.to,loss=({gun:19,asw:90}[r.weapon?.type]??(r.ours?54:48))+random()*24;
- s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'||s.model==='BB-61'?.42:s.id==='C-05'?.55:s.model==='CVN-68'?.45:s.id==='CVN-68'?.6:r.from?.id==='BB-61'&&r.weapon.type==='gun'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
+ s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'||s.model==='BB-61'?.42:s.id==='C-05'?.55:s.model==='CVN-68'?.45:s.id==='CVN-68'?.6:r.weapon.name==='16-inch Mk 7 salvo'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
  if(!s.hp||s.air){sink(s);r.outcome=s.air?'Destroyed':'Sunk';if(r.ours)say('Target destroyed.')}
- else{if(!r.ours)standDown(s);log('DAMAGE',s.name+(s.submerged||s.kind==='sub'&&s.depth>0?' hit · underwater damage.':' hit · fire and flooding reported.'),amber);if(!r.ours)alertSpeed()}
+ else{weaponDamage(s);if(!r.ours)standDown(s);log('DAMAGE',s.name+(s.submerged||s.kind==='sub'&&s.depth>0?' hit · underwater damage.':' hit · fire and flooding reported.'),amber);if(!r.ours)alertSpeed()}
  }else log('COMBAT',r.to.name+' · '+result,blue);
  if(r.detached)film({...r,terminal:true});
  if(!r.ours){film({...r,incoming:true});rumble(900,1,.28)}
@@ -992,7 +982,7 @@ function tick(dt){
  r.age+=dt;
  if(!r.to.alive||r.to.departed){resolve(r,'Miss');continue}
  if((r.torpedo||r.weapon.type==='subAttack')&&torpedoDefence(r))continue;
- if(['asw','subAttack'].includes(r.weapon.type)){
+ if(r.wake||['asw','subAttack'].includes(r.weapon.type)){
   // Abstract underwater combat. Shipboard missile guards cannot stop a torpedo.
   const step=dt*40/3600;
   if(r.age>1200)resolve(r,'Miss');
@@ -1005,20 +995,7 @@ function tick(dt){
   if(r.age>=r.duration)resolve(r,dist(r,r.to)<.18&&random()<.65?'Hit':'Miss');
   continue
  }
- // On High, a destroyer can engage one incoming missile at a time.
- if(hunt&&huntGuard(r))continue;
- if(!hunt&&r.ours&&r.weapon.type==='missile'&&r.to.intercepts&&!r.checked&&dist(r,r.to)<5){
-  r.checked=true;
-  const defender=r.to;
-  if(operational(defender)&&t>=(defender.guardReady||0)){
-   defender.intercepts--;defender.guardReady=t+45;
-   if(random()<.8){resolve(r,'Intercepted');continue}
-  }
- }
- if(!r.ours&&r.weapon.type!=='gun'){
- const s=escorts().find(s=>operational(s)&&s.guard&&s.def&&dist(s,r)<(s.id==='BB-61'?1.5:9));
- if(s&&!r.checked){r.checked=true;s.def--;if(random()<.82){resolve(r,'Intercepted');log('GUARD',s.name+' · '+fit(s.id).guard+' intercepted the threat.',mint);say('Missile intercepted.');continue}}
- }
+ if(missileDefence(r))continue;
  if(r.torpedo){
   const step=dt*45.5/3600;
   Object.assign(r,project(r,r.course,step));
@@ -1027,7 +1004,7 @@ function tick(dt){
   continue
  }
  const step=dt*(r.weapon?.name==='SS-N-19 Granit'?950:r.weapon?.type==='sam'?1080:r.weapon?.type==='gun'?960:r.ours?510:460)/3600*Math.min(1,r.age/7);
- const expired=r.age>380;
+ const expired=r.age>Math.max(380,(r.weapon.radius||0)*9);
  if(dist(r,r.to)<=step||expired)resolve(r,expired||random()<(r.ours?.12:.09)?'Miss':'Hit');
  else Object.assign(r,project(r,bearing(r,r.to),step))
  }
@@ -1104,7 +1081,7 @@ const october={
 };
 const patrolFit={
  seahawk:['Up to two Mk 46 torpedoes · no anti-ship missile assigned','AN/APS-124 surface search · AN/ALQ-142 passive electronic support','Sonobuoys (25 tubes) · AN/ASQ-81 towed magnetic anomaly detector · no dipping sonar. Acoustic reports are shared across the exercise network.','Seahawk equipment','https://www.airandspaceforces.com/app/uploads/1993/07/0793_July1993.pdf#page=84'],
- sub:['Six 21-inch tubes · Mk 8 and Mk 24 Tigerfish torpedoes. Use Mk 8 against ships and Tigerfish against submarines.','Type 1006 surface search · available at the surface in this simulation','Type 2020 and Type 2026 towed array reported for the upgraded class. Passive listening modelled.','Churchill class','https://rnsubs.co.uk/index.php?PageID=boats%2Fsubs%2Fchurchill-class.html'],
+ sub:['Six 21-inch tubes · Mk 8, Mk 24 Tigerfish and Sub-Harpoon. Use Mk 8 against ships and Tigerfish against submarines.','Type 1006 surface search · available at the surface in this simulation','Type 2020 and Type 2026 towed array reported for the upgraded class. Passive listening modelled.','Churchill class','https://rnsubs.co.uk/index.php?PageID=boats%2Fsubs%2Fchurchill-class.html'],
  helo:['Sea Skua for surface attack · Mk 46 torpedoes on anti-submarine sorties','Ferranti Seaspray Mk 1','No dipping sonar in the British strike configuration.','Naval Lynx variants','https://gvgoebel.nekoweb.org/av/avlynx_2.html'],
  plane:['AGM-84 Harpoon · Mk 46 torpedoes · Selectable patrol, strike and ASW loads','AN/APS-115 family · surface search','AN/AQA-7 family acoustic processing via expendable sonobuoys. Magnetic anomaly detection supplies an additional low-flight cue. Period equipment reference, individual modification state unknown.','US Navy P-3C characteristics, 1984','https://static1.squarespace.com/static/5e25b3811195f14156e54b35/t/5f943e1b736e6b0808fe7c5b/1603550752755/P-3C%2BSAC.pdf#page=12']
 };
@@ -1181,7 +1158,7 @@ function submarineFile(v){
 }
 function seedBoats(){
  for(const [id,x,y,start,z] of twin?[['S-01',307,506,180,95],['S-02',370,448,6100,135],['S-03',405,425,10800,110]]:[['S-01',302,481,300,95],['S-02',379,442,6500,135]]){
-  targets.push({...unit(id,x,y,270,8),id,start:Math.round(start*challenge.arrival),submerged:true,depth:z,listen:0,last:-9999,known:false,ammo:id==='S-02'?0:1})
+  targets.push({...unit(id,x,y,270,8),id,start:Math.round(start*challenge.arrival),submerged:true,depth:z,listen:0,last:-9999,known:false})
  }
 }
 const compatible=(s,a,i=s.mount)=>!!a&&loadout(s,i).type!=='support'&&(a.air?loadout(s,i).type==='sam':loadout(s,i).type!=='sam'&&!!a.submerged===(loadout(s,i).type==='asw'));
@@ -1220,7 +1197,7 @@ function underwaterSearch(a){
 function boatPatrol(a,dt){
  counterfire(a);
  const prey=merchants().sort((l,r)=>dist(a,l)-dist(a,r))[0];if(!prey)return;
- const fleeing=a.inbound||a.hp<80||a.fired;
+ const fleeing=a.inbound||a.hp<80||t<(a.escapeUntil||0);
  const delta=a.id==='S-02';
  a.mast=!fleeing&&(t-a.start)%1200<90;
  const z=a.mast?12:fleeing?210:delta?135:95;
@@ -1228,8 +1205,8 @@ function boatPatrol(a,dt){
  a.mast=a.mast&&a.depth<=12;
  const goal=fleeing?project(a,bearing(prey,a),6):delta?{x:317,y:471}:prey;
  advance(a,goal,fleeing?17:delta?9:challenge.subSpeed,dt);
- if(a.ammo&&!fleeing&&dist(a,prey)<challenge.subRange&&clearPath(a,prey)){
-  a.ammo--;a.fired=a.known=true;
+ if(!delta&&!fleeing&&dist(a,prey)<challenge.subRange&&clearPath(a,prey)&&expend(a,readyBattery(a,"torpedo",dist(a,prey)))){
+  a.escapeUntil=t+challenge.interval;a.fired=a.known=true;
   launchThreat(a,prey,'53-65K',true)
  }
 }
@@ -1298,19 +1275,23 @@ function launchThreat(a,s,name,wake=false){
  rounds.push({x:a.x,y:a.y,age:0,from:a,to:s,wake,weapon:{type:'subAttack',name}})
 }
 function counterfire(a){
- if(a.responded||!a.inbound||!a.alive)return;
+ if(t<(a.respondAfter||0)||!a.inbound||!operational(a))return;
  const sub=assets[0];
- if((a.id==='S-01'||a.id==='S-03')&&sub.alive&&dist(a,sub)<12){
-  a.responded=true;launchThreat(a,sub,'SET-65')
+ if((a.id==='S-01'||a.id==='S-03')&&sub.alive&&expend(a,readyBattery(a,"asw",dist(a,sub)))){
+  a.respondAfter=t+challenge.interval;launchThreat(a,sub,'SET-65')
  }
  if(a.id==='S-02'){
   const ship=escorts().filter(s=>s.alive).sort((x,y)=>dist(x,a)-dist(y,a))[0];
-  if(ship&&dist(ship,a)<10){a.responded=true;launchThreat(a,ship,'SAET-60')}
+  if(ship&&expend(a,readyBattery(a,"torpedo",dist(a,ship)))){a.respondAfter=t+challenge.interval;launchThreat(a,ship,'SAET-60')}
  }
 }
 function torpedoDefence(r){
  if(!r.ours){
   warning(r);
+  if(!r.rocketed&&r.to.guard&&operational(r.to)&&dist(r,r.to)<1.4&&expend(r.to,readyBattery(r.to,'rocket'))){
+   r.rocketed=true;log('DEFENCE',r.to.name+' · defensive rocket salvo.',amber);
+   if(random()<.18){resolve(r,'Miss');return true}
+  }
   if(!r.wake&&r.to.towing&&!r.tested&&dist(r,r.to)<1.6){
    r.tested=true;
    if(random()<.55){log('DEFENCE',r.to.name+' · acoustic decoy drew the torpedo away.',mint);resolve(r,'Miss');return true}
@@ -1319,13 +1300,11 @@ function torpedoDefence(r){
  }else if(!r.tested&&dist(r,r.to)<1.4){
   r.tested=true;
   const a=r.to;
-  if(a.id==='S-02'&&!a.spent){
-   a.spent=true;
+  if(expend(a,readyBattery(a,'decoy'))){
    if(a.seen)log('SONAR',a.id+' · possible decoy.',amber);
    if(random()<.36){resolve(r,'Miss');return true}
   }
-  if(!a.submerged&&!a.spent){
-   a.spent=true;
+  if(!a.submerged&&(hunt?!r.wake&&a.model!=='SL7':expend(a,readyBattery(a,'rocket')))){
    log('CONTACT',a.id+(hunt?' · torpedo countermeasures.':' · defensive rocket salvo.'),amber);
    if(random()<.18){resolve(r,'Miss');return true}
   }
@@ -1408,6 +1387,7 @@ function visualReport(a){
 function inspect(v){
  showRecord(v);
  const sheet=$('sheet');
+ sheet.insertAdjacentHTML('beforeend',magazineRecord(v));
  if(!targets.includes(v)){sheet.insertAdjacentHTML('beforeend',defenceInfo(v.id));if(v.magazine){
   sheet.insertAdjacentHTML('afterbegin','<div id="recordDeck"></div>');
   renderDeck($('recordDeck'),v,true)
@@ -1450,15 +1430,22 @@ function inspect(v){
   const responders=group(),launching=responders.some(v=>v.reserve);
   $('engage').textContent=responders.length>1?(launching?'Launch & attack with both':'Assign both'):launching?'Launch & attack':v.known&&responders[0].distance<=responders[0].m.radius?'Attack':'Queue attack';
   $('takeUnit').textContent=responders.length>1?'Select first unit':'Select unit';
-  $('responseNote').textContent=(!v.known?'Waiting for identification. ':'')+responders.map(({s,m,distance})=>s.name+' · '+m.name+' · '+m.radius+' NM · '+(distance<=m.radius?'In range':s.kind?'Closes on the fix':'Set course to close or wait')).join(' / ')
+  $('responseNote').textContent=(!v.known?'Waiting for identification. ':'')+responders.map(({s,m,distance})=>s.name+' · '+m.name+' · '+m.radius+' NM · '+(waitForMount(s,m)?mountState(s,m):distance<=m.radius?'In range':s.kind?'Closes on the fix':'Set course to close or wait')).join(' / ')
  }
  primary.onchange=second.onchange=update;update();
  function select(attack){
   const chosen=group();
+  const launching=chosen.filter(v=>v.reserve&&airUnit(v.s)).map(v=>v.s);
   $('file').close();focus=v;
   for(const {s,m} of (attack?chosen.slice().reverse():chosen.slice(0,1))){
    choose(s);s.mount=m.i;ui();
    if(attack)$('fire').click()
+  }
+  if(attack&&launching.length===2&&launching.every(s=>deployed(s)&&s.base===launching[0].base)){
+   const host=launching[0].base;
+   const name='Strike flight '+(host.sortieNo=(host.sortieNo||0)+1);
+   for(const s of launching)s.sortie=name;
+   ui()
   }
  }
  $('takeUnit').onclick=()=>select(false);$('engage').onclick=()=>select(true)
@@ -1468,7 +1455,6 @@ if(twin){
  for(const [id,name,year] of [['FFG-40','Halyburton',1984],['FFG-39','Doyle',1983]]){
   hulls[id]=['us','USS '+name,year];
   book[id]=book['FFG-36'];
-  weaponSystems[id]=weaponSystems['FFG-36'];
   defences[id]=defences['FFG-36'];
  }
  october['FFG-40']=['Exercise assignment','Commissioned in 1984. Iceland Basin position and helicopter assignment are unverified.','US Navy record','https://www.history.navy.mil/research/archives/Collections/command-operations-reports/ships/h/halyburton-ffg-40-i.html'];
@@ -1578,11 +1564,10 @@ for(const id of station||duel?['CVN-68','BB-61']:hunt?['CVN-68']:flagshipId?[fla
  navies[id]={fleet:'US Navy',project:id,attack:cv?'Carrier air wing':'Harpoon',guard:cv?'Sea Sparrow':'Phalanx',
  radar:cv?'SPS-48 and SPS-49 air search · surface search':'SPS-49 air search · SPS-67 surface search',
  sonar:'Screen and aircraft provide acoustic coverage.',
- arms:cv?'Sea Sparrow · Phalanx · flight operations':'Nine 16-inch/50 Mk 7 guns · Harpoon · Phalanx. Secondary guns and Tomahawk are outside the exercise.',
+ arms:cv?'Sea Sparrow · Phalanx · flight operations':'Nine 16-inch/50 Mk 7 guns · Harpoon · Phalanx. Twelve 5-inch guns · 32 Tomahawk positions with an estimated variant mix.',
  air:cv?'CVW-8 · 86 aircraft across nine squadrons · estimated strength':'Landing area · no assigned aircraft',
  sources:[['US Navy history',ref]]};
  october[id]=['Exercise assignment','In service in October 1986. Location, stores, aircraft and individual equipment fits are scenario assumptions.','US Navy history',ref];
- weaponSystems[id]=cv?[['RIM-7 Sea Sparrow',8,8,'sam']]:[['16-inch Mk 7 salvo',14,19,'gun'],['RGM-84 Harpoon',8,34,'missile']];
  const silhouette=cv?'M22 88H540L523 100H490L471 123H77L58 105H32Z M164 88V65H179V51H205V60H221V88Z M187 52V22H191V52Z M169 37H206V41H169Z M82 88L69 77H81L92 82H117L125 88Z M339 88L326 76H338L348 82H377L388 88Z':
  'M23 96H443L536 84L517 112L489 123H49Z M151 96V82H205V71H286V49H318V80H353V96Z M210 76V51H231V76Z M251 75V49H267V75Z M297 53V19H301V53Z M278 36H319V40H278Z M76 93L84 80H119L126 96Z M87 85L28 76V73L87 81Z M345 93V73H383L389 86H399V78H433L444 95Z M376 79L431 66V69L376 83Z M428 83L488 70V73L428 87Z';
  photos[id]=profilePlate(silhouette,name+' / '+id);credits[id]=[name+' · schematic profile','US Navy reference',ref]
@@ -1661,8 +1646,7 @@ if(fleetExercise){
  hulls[id]=['kirov','Kirov',1980];
  book[id]=['Kirov','Nuclear missile cruiser',252,28000,30,'Tall stepped superstructure, paired masts and a long forward missile deck.','Three helicopter spots in the exercise complement.','Heavy twin-shaft machinery'];
  navies.kirov={fleet:'Soviet Navy',project:'Project 1144',attack:'SS-N-19',guard:'SA-N-6',radar:'Air and surface search',sonar:'Hull search in this exercise',
- arms:'20 SS-N-19 anti-ship missiles · SA-N-6 air defence · limited exercise firing allowances',air:'Ka-27PL · three scouts under Soviet command',sources:[['US assessment · 1985',fleetSources.cruiser]]};
- weaponSystems[id]=[['SS-N-19 Granit',20,72,'missile'],['SA-N-6 Fort',12,32,'sam']];
+ arms:'20 SS-N-19 anti-ship missiles · SA-N-6 air defence · Osa-M · AK-100 · AK-630 · Metel',air:'Ka-27PL · three scouts under Soviet command',sources:[['US assessment · 1985',fleetSources.cruiser]]};
  defences[id]=['','Sonar warning and evasive turn',fleetSources.cruiser];
  october[id]=['Exercise assignment','The Northern Fleet operation and air detachment are fictional.','US assessment',fleetSources.cruiser];
  photos[id]=profilePlate('M20 94H364L532 82L504 120H45Z M113 94V75H147V62H194V48H216V74H249V59H284V39H318V71H338V94Z M174 63L183 18H189L195 63Z M160 23H209V30H160Z M301 45V10H306V45Z M281 19H323V27H281Z M69 95V83H90V95Z M350 94V86H442V90Z','Kirov / Project 1144');
@@ -1705,7 +1689,7 @@ function addSecondGroup(rank,y){
  extra.forEach((model,i)=>{
   const id='T-0'+(targets.length+1),x=sealift?396+i*12:406;
   const a={...unit(id,x,other+(sealift?(i%2?7:-7):0),270,20),model,id,start:0,orders:new Map(),known:false,
-   sweeps:0,listen:0,last:-9999,ammo:duel?8:0,salvos:duel?14:0,reload:0,intercepts:duel?rank+1:0,asw:0,pace:sealift?21+2*rank:18+rank*2};
+   sweeps:0,listen:0,last:-9999,reload:0,pace:sealift?21+2*rank:18+rank*2};
   hulls[id]=sealift?['sl7','Military transport '+(i+1),1986]:hulls[model];
   book[id]=sealift?['Algol','Fast sealift ship',288.4,55000,33,'Long cargo decks with heavy cargo cranes.','Military cargo · exercise transport.','Twin steam turbines']:book[model];
   photos[id]=photos[sealift?'sl7':model];credits[id]=credits[sealift?'sl7':model];
@@ -1782,10 +1766,8 @@ if(hunt){
  book['CVN-68'][6]='US carrier group flagship.';
  book['CVN-68'][7]='Heavy machinery · multiple shafts';
  for(const id of ['C-01','C-02','C-04']){
-  weaponSystems[id]=[['3M80 Moskit',8,38,'missile'],['AK-130 salvo',6,10,'gun'],['Uragan',6,16,'sam']];
   defences[id]=defences.dd
  }
- weaponSystems.sub=[['53-65K',4,6,'torpedo']];
  weaponSystems.helo=[['Search only',0,0,'support']];
  flightFits.helo=[{name:'Radar search',ammo:0,aswAmmo:0,buoys:0}];
  const boat=boats['S-01'];
@@ -1826,7 +1808,7 @@ function startHunt(){
  }
  for(const s of [...ships,...assets]){
   s.mount=0;s.reserve=0;
-  for(const m of mounts(s))s[m.store]=m.max;
+  if(airUnit(s))for(const m of mounts(s))s[m.store]=m.max;
   if(s.kind){s.level=defaultLevel(s);s.altitude=0;s.normal=s.cruise}
  }
  const offset=largeHunt?34:breakout?32:21;
@@ -1846,13 +1828,14 @@ function startHunt(){
   if(cv){photos[id]=photos[model];credits[id]=credits[model]}
   else{delete photos[id];delete credits[id]}
   const a={...unit(id,start+dx,y+dy,270,18),id,model,dx,dy,start:0,sweeps:0,listen:0,last:-9999,
-   orders:new Map(),known:false,intercepts:cv?1:rank+1,ammo:cv?0:1+rank,reload:0,asw:1,
+   orders:new Map(),known:false,reload:0,
    sorties:cv?rank+(breakout?2:1):0,nextRaid:[2700,1500,720][rank],pace:15+rank*2+(breakout?2:0)};
   Object.defineProperty(a,'inbound',{get:()=>rounds.some(r=>r.ours&&r.to===a&&!r.outcome)});
   if(cv)quarry=a;
   return a
  });
  if(largeHunt)addSecondGroup(rank,y);
+ fitMagazines();
  $('reports').innerHTML='';
  log('ORDERS',huntOrders,mint);
  log('SEARCH','Westbound carrier group · launch a Helix or advance into the amber search sector.',amber);
@@ -1949,33 +1932,18 @@ function huntOpponent(a,dt){
   }
   }
   const sub=assets.filter(v=>v.kind==='sub'&&v.alive).sort(distance)[0];
-  if(a.asw&&sub&&dist(a,sub)<5&&clearPath(a,sub)){
-   a.asw--;launchThreat(a,sub,'Mk 46')
+  if(sub&&dist(a,sub)<5&&clearPath(a,sub)&&t>=(a.aswNext||0)){
+   const torpedo=readyBattery(a,'asw',dist(a,sub));
+   if(expend(a,torpedo)){a.aswNext=t+challenge.interval;launchThreat(a,sub,torpedo.name)}
   }
  }
- if(!victim||(!a.ammo&&!a.salvos)||t<a.reload||dist(a,victim)>(a.air?20:challenge.engage)||!clearPath(a,victim))return;
- if(a.salvos&&dist(a,victim)<14){
-  Object.assign(a,{seen:true,known:true,fired:true,last:t,fix:{x:a.x,y:a.y},error:.6});
-  a.salvos--;a.reload=t+challenge.interval;
-  rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon:{name:'16-inch Mk 7 salvo',type:'gun'}});
-  log('WARNING','Heavy gunfire against '+victim.name,red);alertSpeed();return
- }
- if(!a.ammo)return;
- a.ammo--;a.reload=t+challenge.interval;
+ if(!victim||t<a.reload||dist(a,victim)>(a.air?20:challenge.engage)||!clearPath(a,victim))return;
+ const weapon=a.air?{name:'AGM-84 Harpoon',type:'missile',store:'ammo'}:surfaceShot(a,victim);
+ if(!expend(a,weapon))return;
+ a.reload=t+challenge.interval;
  Object.assign(a,{known:true,seen:true,fired:true,fix:{x:a.x,y:a.y},last:t,error:.6});
- rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon:{name:a.air?'AGM-84 Harpoon':'RGM-84 Harpoon',type:'missile'}});
- alertSpeed();log('WARNING',a.id+' fired at '+victim.name+'!',red);say('Incoming missile.')
-}
-function huntGuard(r){
- if(!r.ours||r.checked||r.weapon.type!=='missile'||dist(r,r.to)>7)return false;
- r.checked=true;
- const defender=targets.find(a=>!a.air&&!a.departed&&operational(a)&&a.intercepts&&dist(a,r.to)<18&&t>=(a.guardReady||0));
- if(!defender)return false;
- defender.intercepts--;defender.guardReady=t+60;
- if(random()<(difficulty==='low'?.35:difficulty==='medium'?.6:.8)){
-  resolve(r,'Intercepted');return true
- }
- return false
+ rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon});
+ alertSpeed();log('WARNING',a.id+' fired at '+victim.name+'!',red);if(weapon.type==='missile')say('Incoming missile.')
 }
 function huntAirFile(v){
  $('fileTag').textContent='Air contact';$('fileName').textContent=v.id+' · '+classText(v);
@@ -1983,6 +1951,178 @@ function huntAirFile(v){
  $('sheet').innerHTML=trackData(v)+(v.classified?evidenceRow('Recognition',v.intercept?'F-14A Tomcat · fighter patrol':'A-6E Intruder · AGM-84 Harpoon · simulated CVW-8 strike sortie'):'');
  $('use').hidden=v.departed||!v.alive||finished;$('use').textContent='Select track';
  $('use').onclick=()=>{track(v);$('file').close()}
+}
+// October 1986 class references and scenario allocations. See October 1986 - Roster.md.
+// Timing, engagement envelopes and rounds per order are game parameters.
+function navalFit(id){
+ const list=[];
+ function add(store,name,max,radius,type,bank,cycle,burst=1,basis='Class fit',channels=1){
+  list.push({store,name,max,radius,type,bank,cycle,burst,basis,channels})
+ }
+ const gun=(store,name,max,radius,burst,cycle=12)=>add(store,name,max,radius,'gun',name,cycle,burst,'Estimate');
+ const ciws=(name,n,capacity)=>add('closeAmmo',name,n*capacity,1.4,'ciws',n+' × '+name,14,75,'Estimate',n);
+ const phalanx=n=>ciws('Phalanx',n,989);
+ const rocket=(name,n)=>add('rockets',name,n,1.4,'rocket',name,60,6,'Estimate');
+ switch(id){
+ case 'FFG-36':case 'FFG-39':case 'FFG-40':
+  add('ammo','RGM-84 Harpoon',4,34,'missile','Mk 13',12,1,'Typical');
+  gun('reserve','Mk 75 · 76 mm',600,7,6);
+  Object.assign(list.at(-1),{pack:80,rearm:90});
+  add('aswAmmo','Mk 46 · Mk 32',6,5,'asw','2 × triple Mk 32',60,1,'Ready tubes',2);
+  add('def','SM-1MR',36,24,'sam','Mk 13',12,1,'Typical');
+  phalanx(1);break;
+ case 'F88':
+  add('ammo','MM38 Exocet',4,21,'missile','MM38 canisters',8);
+  gun('reserve','40 mm Bofors',1600,4,16);
+  add('aswAmmo','Mk 46 · STWS',6,5,'asw','2 × triple STWS',60,1,'Ready tubes',2);
+  add('def','Sea Wolf',60,5,'sam','2 × six GWS25',12,1,'Class fit',2);
+  Object.assign(list.at(-1),{pack:6,rearm:90});
+  gun('light','20 mm GAM-B01',1200,1,20);break;
+ case 'CVN-68':
+  add('def','RIM-7 Sea Sparrow',24,8,'sam','3 × eight Mk 29',16,1,'Class fit',3);
+  phalanx(3);break;
+ case 'BB-61':
+  gun('shells','16-inch Mk 7 salvo',1220,19,9,35);
+  add('ammo','RGM-84 Harpoon',16,34,'missile','4 × quad Mk 141',10);
+  gun('reserve','5-inch Mk 12',6000,8,12);
+  add('tasm','BGM-109B TASM',8,45,'missile','8 × quad ABL',30,1,'Estimate');
+  add('otherTL','Other Tomahawk variants',24,0,'excluded','8 × quad ABL',0,1,'Estimate');
+  phalanx(4);break;
+ case 'C-01':case 'C-02':case 'C-04':
+  add('ammo','3M80 Moskit',8,38,'missile','2 × quad KT-190',10);
+  gun('reserve','AK-130 salvo',2000,10,8);
+  add('def','Uragan',48,16,'sam','2 × M-22',16,1,'Class fit',2);
+  add('aswAmmo','SET-65',4,6,'asw','2 × twin 533 mm',60,1,'Estimate',2);
+  ciws('AK-630',4,2000);rocket('RBU-1000',48);break;
+ case 'C-03': // Slava remains in the recognition guide only.
+  add('ammo','P-500 Bazalt',16,45,'missile','8 × twin Bazalt',10);
+  add('def','SA-N-6 Fort',64,32,'sam','Fort',10);
+  add('point','Osa-M',40,6,'sam','2 × twin Osa',18,1,'Class fit',2);
+  gun('reserve','AK-130 salvo',1000,10,4);
+  add('aswAmmo','SET-65',10,6,'asw','2 × quintuple 533 mm',60,1,'Estimate',2);
+  ciws('AK-630',6,2000);rocket('RBU-6000',144);break;
+ case 'C-05':
+  add('ammo','SS-N-19 Granit',20,72,'missile','Granit silos',10);
+  add('def','SA-N-6 Fort',96,32,'sam','Fort',10);
+  add('point','Osa-M',40,6,'sam','2 × twin Osa',18,1,'Class fit',2);
+  gun('reserve','AK-100',800,9,6);
+  add('aswAmmo','SET-65',10,6,'asw','2 × quintuple 533 mm',60,1,'Estimate',2);
+  add('metel','Metel · 85R',10,12,'asw','Twin Metel',45);
+  ciws('AK-630',8,2000);rocket('RBU-1000',48);
+  add('forward','RBU-6000',72,1.4,'rocket','RBU-6000',60,12,'Estimate');break;
+ case 'sub':
+  add('ammo','Mk 8 Mod 4',8,2.46,'torpedo','6 × 533 mm',150,1,'Estimate',6);
+  add('aswAmmo','Mk 24 Tigerfish',14,10,'asw','6 × 533 mm',150,1,'Estimate',6);
+  add('reserve','UGM-84B Sub-Harpoon',4,34,'missile','6 × 533 mm',150,1,'Typical',6);break;
+ case 'S-01':case 'S-03':
+  add('ammo','53-65K',10,6,'torpedo','6 × 533 mm',150,1,'Estimate',6);
+  add('aswAmmo','SET-65',8,10,'asw','6 × 533 mm',150,1,'Estimate',6);break;
+ case 'S-02':
+  add('ammo','SAET-60',8,8,'torpedo','4 × 533 mm',150,1,'Estimate',4);
+  add('aswAmmo','SET-65',4,10,'asw','4 × 533 mm',150,1,'Estimate',4);
+  add('decoy','MG-44 decoys',4,1,'decoy','2 × 400 mm',120,1,'Estimate');
+  add('strategic','R-29',12,0,'excluded','Strategic tubes',0);break;
+ }
+ return list
+}
+function fitMagazines(){
+ for(const s of [...ships,...assets,...targets]){
+  if(s.air||s.kind&&s.kind!=='sub')continue;
+  const id=s.kind==='sub'?(hunt?'S-01':'sub'):s.model||s.id;
+  s.battery=navalFit(id);
+  s.banks={};s.ammo=s.def=s.reserve=s.aswAmmo=0;
+  for(const m of s.battery){
+   s[m.store]=m.max;
+   s.banks[m.bank]??={next:Array(m.channels).fill(0),pack:Array(m.channels).fill(m.pack),damage:0,magazine:0};
+   m.observed=0
+  }
+  s.manualWeapons=s.battery.filter(m=>!['ciws','rocket','excluded','decoy'].includes(m.type))
+ }
+}
+function waitForMount(s,m){
+ const b=s.banks?.[m.bank];
+ return b?Math.ceil(Math.max(0,b.damage-t,b.magazine-t,Math.min(...b.next)-t)):0
+}
+function mountState(s,m){
+ const b=s.banks?.[m.bank],n=waitForMount(s,m);
+ return !s[m.store]?'Empty':!n?'Ready':(b.magazine>t?'Magazine isolated ':b.damage>t?'Repair ':'Reload ')+n+'s'
+}
+function expend(s,m){
+ if(!m||m.type==='excluded'||!s[m.store]||waitForMount(s,m))return false;
+ const b=s.banks?.[m.bank];
+ const lane=b?.next.indexOf(Math.min(...b.next));
+ const cost=Math.min(s[m.store],m.burst||1,b?.pack[lane]??Infinity);
+ s[m.store]-=cost;
+ if(b){
+  b.next[lane]=t+m.cycle;
+  if(m.pack){
+   b.pack[lane]-=cost;
+   if(!b.pack[lane]){b.next[lane]=t+m.rearm;b.pack[lane]=m.pack}
+  }
+  if(targets.includes(s)&&s.seen&&!s.lost&&t-s.last<120)m.observed+=cost
+ }
+ return true
+}
+function weaponDamage(s){
+ const options=s.battery?.filter(m=>m.type!=='excluded'&&s[m.store]);
+ if(!options?.length)return;
+ const m=options[Math.floor(random()*options.length)],b=s.banks[m.bank];
+ const magazine=random()<.35;
+ if(magazine){
+  b.magazine=t+1200;
+  for(const w of options)if(w.bank===m.bank)s[w.store]=Math.floor(s[w.store]*.75)
+ }else b.damage=t+900;
+ if(!targets.includes(s))log('DAMAGE',s.name+' · '+m.bank+(magazine?' magazine isolated · rounds lost':' launcher or mount damaged'),amber)
+}
+function readyBattery(s,type,d=0){
+ return s.battery?.find(m=>m.type===type&&m.radius>=d&&s[m.store]&&!waitForMount(s,m))
+}
+function surfaceShot(s,v){
+ const d=dist(s,v);
+ return readyBattery(s,'gun',d)||readyBattery(s,'missile',d)
+}
+const guardWeapons=s=>s.battery.filter(m=>['sam','ciws'].includes(m.type)&&s[m.store]);
+const guardRadius=m=>m.type==='ciws'?m.radius:Math.min(m.radius,12);
+function missileDefence(r){
+ if(r.weapon.type!=='missile')return false;
+ const screen=r.ours?active():escorts();
+ for(const layer of ['outer','inner','close']){
+  if(r[layer])continue;
+  let defender,weapon,nearest=Infinity;
+  for(const s of screen){
+   if(!s.battery||!operational(s)||(!r.ours&&!s.guard))continue;
+   const d=dist(s,r);
+   if(d>=nearest)continue;
+   for(const m of guardWeapons(s)){
+    if(layer!==(m.type==='ciws'?'close':m.radius<=8?'inner':'outer'))continue;
+    if(d>guardRadius(m)||waitForMount(s,m)||m.type==='ciws'&&s!==r.to)continue;
+    defender=s;weapon=m;nearest=d;break
+   }
+  }
+  if(!weapon)continue;
+  r[layer]=true;expend(defender,weapon);
+  const success=random()<({outer:.42,inner:.38,close:.25})[layer];
+  if(!r.ours)log('GUARD',defender.name+' · '+weapon.name+(success?' intercepted the missile.':' missed.'),success?mint:amber);
+  if(success){resolve(r,'Intercepted');if(!r.ours)say('Missile intercepted.');return true}
+ }
+ return false
+}
+function magazineRecord(v){
+ const s=v.flight||v,enemy=targets.includes(s);
+ if(enemy&&!s.classified&&!s.visual)return '';
+ const fit=s.battery||(v.ref?navalFit(v.id==='sub'&&hunt?'S-01':v.id):null);
+ if(!fit)return '';
+ if(!fit.length)return s.battery?'<p>Unarmed transport · no combat magazine.</p>':'';
+ const guide=!s.battery;
+ return '<h3>'+(enemy?'Estimated stores':guide?'Reference load':'Weapons and magazines')+'</h3><p>'+
+ (enemy?'Class load less observed expenditure. Other launches and damage may be unknown.':guide?'Scenario allocation for this class.':'Remaining / embarked · times in simulation seconds.')+
+ ' Class fits describe equipment capacity. Typical loads and estimates are scenario assumptions.</p>'+
+ fit.map(m=>{
+  const auto=['ciws','rocket','decoy'].includes(m.type);
+  const count=enemy?'≤ '+(m.max-m.observed)+' estimated · '+m.observed+' observed':guide?m.max:s[m.store]+' / '+m.max;
+  const state=m.type==='excluded'?'Outside exercise':enemy||guide?'':mountState(s,m);
+  return evidenceRow(m.name,count+' · '+m.bank+' · '+m.basis+(auto?' · Auto':'')+(m.burst>1?' · up to '+m.burst+' rounds per burst':'')+(m.pack?' · '+m.pack+' ready per mount':'')+(state?' · '+state:''))
+ }).join('')
 }
 
 const classText=a=>hunt&&!a.visual?(a.classified?book[a.id][0]+(a.air?'':' class'):a.air?'Unidentified aircraft':'Unidentified surface vessel'):a.visual?hulls[a.id][1]+' · '+book[a.id][0]:a.air?(a.classified?a.helix?'Probable Ka-27PL · Helix-A':'Probable Tu-95RTs · Bear D':'Unidentified aircraft'):a.submerged?(a.classified?'Probable '+boats[a.id].cls:'Submarine contact'):a.classified?'Probable '+book[a.id][0]+' class':a.radarSource||a.sonarSource?'Likely '+book[a.id][1].toLowerCase():'Unidentified surface vessel';
@@ -2027,10 +2167,10 @@ function showRecord(v){
  const radar=v.alive&&source(v,'radar'),sonar=v.alive&&source(v,'sonar');
  details+=line('Radar',v.radarSource?(radar?'Tracking':'Last return')+' · '+v.radarSource+' at '+v.radarTime+' UTC. '+(length>140?'Large':length>100?'Medium':'Small')+' surface return matches a hostile track in the briefing.':'No return recorded. Enable radar and bring the contact inside the green circle.');
  details+=line('Passive sonar',v.sonarSource?(sonar?'Listening':'Last heard')+' · '+v.sonarSource+' at '+v.sonarTime+' UTC. '+noise+'.':sonar?'Listening for a machinery signature. Resume to collect the signal.':'No recording. Enable sonar and bring the contact inside the violet circle.');
- details+=line('Assessment',v.visual?'Hull identified visually.':v.fired?'Missile launch observed. Hostile action confirmed.':match?'Sensor reports indicate a probable class. The hull number and ship name remain unknown.':has?'A second sensor can narrow the class. Machinery noise alone cannot establish hostility.':'The watch has a position only. Resume the exercise to gather evidence.');
+ details+=line('Assessment',v.visual?'Hull identified visually.':v.fired?'Weapons fire observed. Hostile action confirmed.':match?'Sensor reports indicate a probable class. The hull number and ship name remain unknown.':has?'A second sensor can narrow the class. Machinery noise alone cannot establish hostility.':'The watch has a position only. Resume the exercise to gather evidence.');
  }else if(!v.ref){
  details+=grid([['Heading',Math.round(v.heading)+'°'],['Status',v.alive?v.hp.toFixed(0)+'%':'Lost'],['Orders',v.goal?'Waypoint':v.escort?'Formation':'Convoy']]);
- if(v.escort)details+=grid([[fit(v.id).attack,v.ammo+(v.id==='C-05'?' / 20':hunt?' / 8':' / 4')],['Guard actions',v.def+(v.id==='C-05'?' / 12':hunt||v.id==='BB-61'?' / 6':' / 2')],['Guard',v.guard?'On':'Off']])+'<p>Surface radar '+(v.radar?'on':'off')+' · Passive sonar '+(v.sonar?'on':'off')+'</p>'
+ if(v.escort)details+=grid([['Guard',v.guard?'On':'Off']])+'<p>Surface radar '+(v.radar?'on':'off')+' · Passive sonar '+(v.sonar?'on':'off')+'</p>'
  }
  if(match&&fit(v.id))details+=hardware(v.id)+'<p class="dim">Period class fit. Individual refits and actual stores varied. Game ranges, acoustic cues, identification, ammunition and damage are simplified.</p>';
  else if(!enemy)details+='<small>Fictional merchant · Exercise specifications</small>';
@@ -2560,6 +2700,10 @@ function basePanel(base=keflavik){
  const launch=group=>{
   if(group.some(s=>missionProblem(s,s.plan)))return;
   unlock();group.forEach(flyPlan);
+  if(group.length>1){
+   const name='Orion flight '+(base.sortieNo=(base.sortieNo||0)+1);
+   group.forEach(s=>s.sortie=name)
+  }
   const lead=group[0],mount=lead.mount;choose(lead);lead.mount=mount;ui();$('extra').close()
  };
  $('launchPair').disabled=prepared.length<2;
@@ -2859,19 +3003,30 @@ function relief(){
  b.drawImage(reliefMap,X(-88),Y(-94),1144*S,846*S)
 }
 const toMap=(x,y)=>({x:cx+(x-W/2)/S,y:cy+(y-H/2)/S});
-// Separate coincident flight symbols without moving either aircraft in the simulation.
-function symbolPoint(s){
- if(s.kind==='helo'&&s.base.alive&&pixelDist(s,s.base)*S<30){
-  const nearby=shipFlights(s.base).filter(v=>v.kind==='helo'&&deployed(v)&&pixelDist(v,s.base)*S<30);
-  return {x:s.x+34/S,y:s.y+(nearby.indexOf(s)*28-14)/S}
+// The chart groups nearby members of the same launch. Combat and fuel always use real positions.
+function chartFlights(){
+ const marks=[];
+ for(const s of assets.filter(deployed)){
+  const mark=s.sortie&&marks.find(p=>p.members&&p.sortie===s.sortie&&p.base===s.base&&dist(s,p)<=18);
+  if(!mark){marks.push(s.sortie?{kind:s.kind,sortie:s.sortie,base:s.base,members:[s],x:s.x,y:s.y}:s);continue}
+  mark.members.push(s);
+  mark.x+=(s.x-mark.x)/mark.members.length;
+  mark.y+=(s.y-mark.y)/mark.members.length
  }
- if(s.kind!=='plane')return s.fix||s;
- const nearBase=dist(s,s.base)*S*1.54<24;
- const partner=assets.find(v=>v!==s&&v.kind==='plane'&&deployed(v)&&pixelDist(v,s)*S<26);
- if(!nearBase&&!partner)return s;
- const group=assets.filter(v=>v.kind==='plane'&&deployed(v)&&pixelDist(v,s)*S<26);
- const sign=group.length>1?2*group.indexOf(s)-group.length+1:1;
- return {x:s.x-(nearBase?26/S:0),y:s.y+sign*16/S}
+ return marks.map(p=>p.members?.length===1?p.members[0]:p)
+}
+function flightMembers(p){
+ modal(p.sortie+' · '+p.members.length+' airborne','<p>Choose an aircraft for individual orders.</p>'+p.members.map((s,i)=>
+  '<div class="row"><button id="member'+i+'">'+s.name+'</button><small>'+s.mode+(s.target?' → '+s.target.id:'')+' · '+Math.round(s.fuel)+'% fuel · '+Math.round(s.altitude)+' ft · '+weaponName(s)+' × '+stock(s)+'</small></div>').join(''));
+ p.members.forEach((s,i)=>$('member'+i).onclick=()=>{choose(s);$('extra').close()})
+}
+function symbolPoint(s,marks=chartFlights()){
+ if(!airUnit(s))return s.fix||s;
+ const mark=marks.find(p=>p.members?.includes(s))||s;
+ const nearby=marks.filter(v=>airUnit(v)&&pixelDist(v,mark)*S<28);
+ const offset=(nearby.indexOf(mark)-(nearby.length-1)/2)*30;
+ const atBase=pixelDist(mark,mark.base)*S<32;
+ return atBase||offset?{x:mark.x+(atBase?(mark.base===keflavik?-36:36):0)/S,y:mark.y+offset/S}:mark
 }
 function home(){cx=335;cy=461;zoom=twin?3.65:4.25;chart()}
 $('wide').onclick=()=>{cx=490;cy=335;zoom=1;chart()};
@@ -2899,8 +3054,10 @@ map.onpointerup=e=>{
  }
  const dx=e.offsetX-X(keflavik.x),dy=e.offsetY-Y(keflavik.y);
  if(!hunt&&(Math.hypot(dx,dy)<12||dx>6&&dx<126&&dy>-26&&dy<0)){basePanel();return}
- let obj=[...ships.filter(s=>s.alive),...tracks(),...assets.filter(deployed)].sort((a,b)=>pixelDist(symbolPoint(a),p)-pixelDist(symbolPoint(b),p))[0];
- if(obj&&pixelDist(symbolPoint(obj),p)*S<27){
+ const marks=chartFlights();
+ let obj=[...ships.filter(s=>s.alive),...tracks(),...marks].sort((a,b)=>pixelDist(symbolPoint(a,marks),p)-pixelDist(symbolPoint(b,marks),p))[0];
+ if(obj&&pixelDist(symbolPoint(obj,marks),p)*S<27){
+ if(obj.members)return flightMembers(obj);
  if(ships.includes(obj)||obj.kind)choose(obj);else{track(obj);inspect(obj)}
  }
 };
@@ -2939,7 +3096,7 @@ function draw(){
  }}
  }
  if(s===selected&&stock(s))ring(x,y,reach(s)*1.54*S,'#ffca6699',null,[7,6]);
- if(s===selected&&s.guard&&s.def)ring(x,y,(s.id==='BB-61'?1.5:9)*1.54*S,'#60bdff88',null,[2,5]);
+ if(s===selected&&s.guard&&guardWeapons(s).length)ring(x,y,Math.max(...guardWeapons(s).map(guardRadius))*1.54*S,'#60bdff88',null,[2,5]);
  const dest=s.mode==='Returning'?(airUnit(s)?recoverySite(s):s.base):s.target?.fix||s.goal;
  if(dest&&s.mode!=='Patrol'){line(x,y,X(dest.x),Y(dest.y),blue,[5,4]);ring(X(dest.x),Y(dest.y),5,blue)}
  }
@@ -2962,9 +3119,11 @@ function draw(){
  if(s.escort){line(x-6,y,x+6,y,col);line(x,y-5,x,y+5,col);label(x-40,y+(s.capital||s.id==='F88'||s.id==='FFG-40'?-24:34),s.name.toUpperCase(),col)}
  else if(s===selected||s.hp<95)label(x-30,y+23,s.name,col);
  }
- for(let p of assets)if(deployed(p)){
- const point=symbolPoint(p),x=X(point.x),y=Y(point.y);if(point!==p)line(x,y,X(p.x),Y(p.y),'#ccb5ffaa');if(p===selected){ring(x,y,19,mint,'#55efba15');line(x,y,x+24*Math.sin(p.heading*rad),y-24*Math.cos(p.heading*rad),mint)}else if(p.mode==='Transit'||p.mode==='Attack')line(x,y,X(p.goal.x),Y(p.goal.y),'#c3affdaa',[3,6]);
- ring(x,y,9,'#ccb5ff','#17213b');label(x-4,y+4,p.kind==='sub'?'S':p.kind==='helo'?'H':'✈','#decfff');label(x+13,y+4,p.name+(casualty(p)?' · '+casualty(p):'')+(p.target?' → '+p.target.id:''),'#decfff')
+ const marks=chartFlights();
+ for(const mark of marks){
+ const p=mark.members?(mark.members.includes(selected)?selected:mark.members[0]):mark;
+ const point=symbolPoint(mark,marks),x=X(point.x),y=Y(point.y);if(point!==mark)line(x,y,X(mark.x),Y(mark.y),'#ccb5ffaa');if(p===selected){ring(x,y,19,mint,'#55efba15');line(x,y,x+24*Math.sin(p.heading*rad),y-24*Math.cos(p.heading*rad),mint)}else if(p.mode==='Transit'||p.mode==='Attack')line(x,y,X(p.goal.x),Y(p.goal.y),'#c3affdaa',[3,6]);
+ ring(x,y,9,'#ccb5ff','#17213b');label(x-4,y+4,p.kind==='sub'?'S':p.kind==='helo'?'H':'✈','#decfff');label(x+13,y+4,mark.members?mark.sortie+' ×'+mark.members.length+(p===selected?' · '+p.name:''):p.name+(casualty(p)?' · '+casualty(p):'')+(p.target?' → '+p.target.id:''),'#decfff')
  }
  for(let r of rounds){if(r.weapon?.type==='subAttack'&&!r.detected)continue;let col=r.ours?mint:red;line(X(r.x),Y(r.y),X((r.end||r.to.fix||r.to).x),Y((r.end||r.to.fix||r.to).y),col,[3,5]);ring(X(r.x),Y(r.y),4,col,col)}
  if(measuring?.length){
@@ -2976,13 +3135,13 @@ function draw(){
  const n=zoom<2?50:zoom<6?10:5,x=W-31-n*S*1.54;line(x,H-37,W-31,H-37,'#cfe9ff');label(x,H-43,n+' NM','#cee7f1');
 }
 function weaponOptions(s){
- return mounts(s).map((w,i)=>`<option value="${i}" ${s.mount===i?'selected':''} ${!w.max?'disabled':''}>${w.name} · ${w.max?s[w.store]+'/'+w.max+' · '+w.radius+' NM':'not fitted'}</option>`).join('')
+ return mounts(s).map((w,i)=>`<option value="${i}" ${s.mount===i?'selected':''} ${!w.max?'disabled':''}>${w.name} · ${w.max?s[w.store]+'/'+w.max+' · '+w.radius+' NM'+(s.banks&&waitForMount(s,w)?' · '+mountState(s,w):''):'not fitted'}</option>`).join('')
 }
 const allUnits=()=>[...ships,...assets];
 function unitRef(s){
  if(!s.kind)return s;
  const ref=refs.find(v=>v.id===aircraftType(s));
- return hunt||seahawk(s)||s.squadron?{...ref,flight:s}:ref
+ return hunt||s.kind==='sub'||seahawk(s)||s.squadron?{...ref,flight:s}:ref
 }
 $('unitPicker').onchange=e=>{choose(allUnits()[+e.target.value]);e.target.blur()};
 $('shipInfo').onclick=$('profile').onclick=()=>inspect(unitRef(selected));
@@ -3110,7 +3269,7 @@ function ui(){
   $('levelOrder').textContent=level.value+units;
   $('throttle').value=s.cruise
  }
- const data=patrol?[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],[sub?'Depth':'Altitude',Math.round(sub?s.depth:s.altitude)+units],[sub?'Propulsion':'Fuel',sub?'Nuclear':Math.round(s.fuel)+'%'],['Orders',s.target?.id||s.sortie||s.mode]]:[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],['Hull / fuel',Math.ceil(s.hp)+'% / '+Math.round(s.fuel)+'%'],...(s.escort?[[weaponName(s),stock(s)+' / '+loadout(s).max],[fit(s.id).guard+' guard',s.def+' / '+(s.id==='CVN-68'?8:s.id==='C-05'?12:s.id==='BB-61'||hunt?6:2)]]:[])];
+ const data=patrol?[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],[sub?'Depth':'Altitude',Math.round(sub?s.depth:s.altitude)+units],[sub?'Propulsion':'Fuel',sub?'Nuclear':Math.round(s.fuel)+'%'],['Orders',s.target?.id||s.sortie||s.mode]]:[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],['Hull / fuel',Math.ceil(s.hp)+'% / '+Math.round(s.fuel)+'%'],...(s.escort?[[weaponName(s),stock(s)+' / '+loadout(s).max],['Guard',guardWeapons(s).map(m=>s[m.store]+(m.type==='ciws'?' rds':' SAM')).join(' · ')||'Empty']]:[])];
  $('stats').innerHTML=data.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
  $('fuelReadout').hidden=!airUnit(s);
  if(airUnit(s)){
@@ -3121,12 +3280,12 @@ function ui(){
  $('helm').querySelector('label').textContent='Speed';$('autoSpeed').classList.toggle('active',patrol?s.normal===s.cruise:!s.manual);
  $('autoSpeed').disabled=$('throttle').disabled=finished;
  $('level').disabled=finished;$('mountRow').hidden=!armed;$('mount').disabled=finished||lockedFlight(s)||airUnit(s)&&(!flightFit(s).ammo||!flightFit(s).aswAmmo);
- if(armed){const key=(aircraftType(s)||s.id)+'-'+s.mount+'-'+s.ammo+'-'+s.reserve+'-'+s.aswAmmo+'-'+s.def;if($('mount').dataset.last!==key){$('mount').innerHTML=weaponOptions(s);$('mount').dataset.last=key}}
+ if(armed){const key=[aircraftType(s)||s.id,s.mount,...mounts(s).map(m=>s[m.store]+'-'+waitForMount(s,m))].join('/');if($('mount').dataset.last!==key){$('mount').innerHTML=weaponOptions(s);$('mount').dataset.last=key}}
 
  for(let id of ['course','follow','scan','sonar','defend','fire'])$(id).disabled=!s.escort||finished;
  $('repair').classList.toggle('amber',s.hp<100);
  for(let [id,k,name] of [['scan','radar','Radar'],['sonar','sonar','Sonar'],['defend','guard','Guard']]){
- let on=operational(s)&&s[k]&&s.offline!==k&&(!s.escort||k!=='guard'||s.def);$(id).classList.toggle('active',!!on);$(id).textContent=name+(s.offline===k?' out':on?' on':' off')
+ let on=operational(s)&&s[k]&&s.offline!==k&&(!s.escort||k!=='guard'||guardWeapons(s).length);$(id).classList.toggle('active',!!on);$(id).textContent=name+(s.offline===k?' out':on?' on':' off')
  }
  $('defend').hidden=patrol;
  if(s.capital){$('sonar').disabled=true;$('sonar').textContent='Screen sonar'}
@@ -3161,7 +3320,7 @@ function ui(){
  $('fire').classList.toggle('primary',!$('fire').disabled&&!cancelTarget&&(patrol||!!canFire()));
  $('fire').textContent=cancelTarget?'Cancel '+cancelTarget.id+'   [A]':block||((s.mode==='Ready'?'Launch & attack ':'Attack ')+a.id+'   [A]');
  const message=finished?'Mission complete':!armed?'Select Damage to manage repairs.':busy?'Returning at cruise speed.':!a?'Advance time or send a patrol.':old?'Waiting for a fresh contact.':mismatch?role|| (seahawk(s)?'Select a submarine contact.':airUnit(s)&&!stock(s,1-s.mount)?'Change loadout in Launch / Patrols after landing.':'Choose a compatible weapon.'):!a.known?'Awaiting hostile identification.':s.mode==='Loiter'?'Loitering · awaiting orders.':patrol?'Closes on the reported fix.':canFire()?'In range · fire now':'Queue a shot and set course to close.';
- $('aim').textContent=[assignments(a),cancelTarget?'':message].filter(Boolean).join(' · ');
+ $('aim').textContent=[assignments(a),armed&&s.banks&&waitForMount(s,loadout(s))?mountState(s,loadout(s)):cancelTarget?'':message].filter(Boolean).join(' · ');
  const roster=allUnits();
  for(const option of $('unitPicker').options){
   const u=roster[+option.value];option.disabled=!u.alive;
@@ -3321,7 +3480,7 @@ function oceanPanel(){
  };$('az').oninput=paint;paint()
 }
 $('ocean').onclick=oceanPanel;
-const info=`<p>14 October 1986 · Iceland Basin · Fictional NATO convoy. HMS Conqueror (S48) is attached to the convoy screen. Open Keflavík to prepare two P-3Cs for patrol or strike. Open Loadout in Launch / Patrols or Keflavík to choose weapons before launch. Changes take time after Start. Aircraft stay off the chart until launched. The contact report lets you assign two units together and cancel each queued order separately. Select HMS Broadsword and click Launch Lynx HAS.2 to take command of its helicopter. Each American frigate is assigned one exercise SH-60B with Mk 46 torpedoes and sonobuoys. Deck orders let you choose a loadout or launch to a point. VP-8 flies from Keflavík. Only that squadron deployment is verified here. Other assignments are exercise assumptions. See each unit’s October record in the guide. Bring at least two merchants to Gate Echo within nine simulated hours. Escorts follow automatically. The crossing takes roughly six hours, or two minutes at 180× before alerts.</p><p><b>Start here.</b> Click Attack C-01, then Start. Orders wait for a fresh hostile track in range. A hit may only damage the ship. Guard and air attacks share each frigate’s two simulated air-defence shots. Click a contact for the nearest eligible units. Launch &amp; attack sends a standby aircraft. A detected torpedo slows time to 1×. Select the warning to take command. Auto evade turns the threatened ship for three simulated minutes. Towed decoys are for acoustic threats only. Shot counts are game allowances. Select a patrol photograph for its equipment record. Select a damaged merchant and open Damage to prioritise repairs.</p><p><b>Search.</b> Green shows nominal radar cover, violet direct listening, amber attack range and blue defence. Sonar and radar together suggest a class. Open Ocean for distant acoustic bands. In Patrols, choose a contact and press Attack beside HMS Conqueror, Lynx or Orion. The unit moves to investigate, fires once after hostile identification and loiters for new orders if airborne. Empty aircraft remain on station. Recall brings them home. Bingo fuel automatically overrides orders, allowing for flight home, approach and a simulated 15-minute Lynx or 30-minute Orion reserve. Recall cancels a pending attack. Stores are limited for the mission. Weather shows a simulated moving front and possible distant sonar bands in violet.</p><p><b>Submarines.</b> Listen for S tracks. Choose one in Track to select an ASW weapon. Continuous sonar reports can confirm hostility. Escorts must close under your orders. The Lynx must load its torpedoes before launch and relies on shared fixes or exposed masts. Orion can drop buoys or fly low for magnetic cues. Guard only intercepts missiles.</p><p><b>Navigation.</b> Drag or scroll the chart. ⊙ shows the region. ⌖ returns home. Speed overrides formation pace for any ship. Auto restores normal pace. Select any unit from the command menu, roster or chart. Use Deploy or Set course and click the sea. Set speed, depth or altitude, sensors and weapon directly. Locate centres the unit. Use Recall to return. A queued attack keeps its weapon until cancelled. Space pauses, A attacks and Esc cancels. New contacts slow fast time to 60×.</p><small>Fictional exercise · Historical reference ships · Abstract sensors, ranges and combat · Natural Earth, NOAA ETOPO1 and WOA23 · Kokoro voices · Three.js</small>`;
+const info=`<p>14 October 1986 · Iceland Basin · Fictional NATO convoy. HMS Conqueror (S48) is attached to the convoy screen. Open Keflavík to prepare two P-3Cs for patrol or strike. Open Loadout in Launch / Patrols or Keflavík to choose weapons before launch. Changes take time after Start. Aircraft stay off the chart until launched. The contact report lets you assign two units together and cancel each queued order separately. Select HMS Broadsword and click Launch Lynx HAS.2 to take command of its helicopter. Each American frigate is assigned one exercise SH-60B with Mk 46 torpedoes and sonobuoys. Deck orders let you choose a loadout or launch to a point. VP-8 flies from Keflavík. Only that squadron deployment is verified here. Other assignments are exercise assumptions. See each unit’s October record in the guide. Bring at least two merchants to Gate Echo within nine simulated hours. Escorts follow automatically. The crossing takes roughly six hours, or two minutes at 180× before alerts.</p><p><b>Start here.</b> Click Attack C-01, then Start. Orders wait for a fresh hostile track in range. A hit may only damage the ship. Guard and manual air attacks draw from the same missile stores. Open Unit details to check launchers, reloads and damage. Click a contact for the nearest eligible units. Launch &amp; attack sends a standby aircraft. A detected torpedo slows time to 1×. Select the warning to take command. Auto evade turns the threatened ship for three simulated minutes. Towed decoys are for acoustic threats only. Select a patrol photograph for its equipment record. Select a damaged merchant and open Damage to prioritise repairs.</p><p><b>Search.</b> Green shows nominal radar cover, violet direct listening, amber attack range and blue defence. Sonar and radar together suggest a class. Open Ocean for distant acoustic bands. In Patrols, choose a contact and press Attack beside HMS Conqueror, Lynx or Orion. The unit moves to investigate, fires once after hostile identification and loiters for new orders if airborne. Empty aircraft remain on station. Recall brings them home. Bingo fuel automatically overrides orders, allowing for flight home, approach and a simulated 15-minute Lynx or 30-minute Orion reserve. Recall cancels a pending attack. Stores are limited for the mission. Weather shows a simulated moving front and possible distant sonar bands in violet.</p><p><b>Submarines.</b> Listen for S tracks. Choose one in Track to select an ASW weapon. Continuous sonar reports can confirm hostility. Escorts must close under your orders. The Lynx must load its torpedoes before launch and relies on shared fixes or exposed masts. Orion can drop buoys or fly low for magnetic cues. Shipboard missile defence cannot stop torpedoes.</p><p><b>Navigation.</b> Drag or scroll the chart. ⊙ shows the region. ⌖ returns home. Speed overrides formation pace for any ship. Auto restores normal pace. Select any unit from the command menu, roster or chart. Use Deploy or Set course and click the sea. Set speed, depth or altitude, sensors and weapon directly. Locate centres the unit. Use Recall to return. A queued attack keeps its weapon until cancelled. Space pauses, A attacks and Esc cancels. New contacts slow fast time to 60×.</p><small>Fictional exercise · Historical reference ships · Abstract sensors, ranges and combat · Natural Earth, NOAA ETOPO1 and WOA23 · Kokoro voices · Three.js</small>`;
 $('help').onclick=()=>{$('levelChoice').value=difficulty;if(shot?.demo)closeShot();if(!finished){resume=run;run=false;ui();$('details').innerHTML=fleetExercise?fleetBrief():hunt?huntBrief:info;$('title').textContent='Ocean Relay'}$('brief').showModal()};
 $('brief').onclose=()=>{if(!finished&&!document.hidden)run=resume;ui()};
 $('closeBrief').onclick=()=>$('brief').close();

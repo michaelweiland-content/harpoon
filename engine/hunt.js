@@ -15,10 +15,8 @@ if(hunt){
  book['CVN-68'][6]='US carrier group flagship.';
  book['CVN-68'][7]='Heavy machinery · multiple shafts';
  for(const id of ['C-01','C-02','C-04']){
-  weaponSystems[id]=[['3M80 Moskit',8,38,'missile'],['AK-130 salvo',6,10,'gun'],['Uragan',6,16,'sam']];
   defences[id]=defences.dd
  }
- weaponSystems.sub=[['53-65K',4,6,'torpedo']];
  weaponSystems.helo=[['Search only',0,0,'support']];
  flightFits.helo=[{name:'Radar search',ammo:0,aswAmmo:0,buoys:0}];
  const boat=boats['S-01'];
@@ -59,7 +57,7 @@ function startHunt(){
  }
  for(const s of [...ships,...assets]){
   s.mount=0;s.reserve=0;
-  for(const m of mounts(s))s[m.store]=m.max;
+  if(airUnit(s))for(const m of mounts(s))s[m.store]=m.max;
   if(s.kind){s.level=defaultLevel(s);s.altitude=0;s.normal=s.cruise}
  }
  const offset=largeHunt?34:breakout?32:21;
@@ -79,13 +77,14 @@ function startHunt(){
   if(cv){photos[id]=photos[model];credits[id]=credits[model]}
   else{delete photos[id];delete credits[id]}
   const a={...unit(id,start+dx,y+dy,270,18),id,model,dx,dy,start:0,sweeps:0,listen:0,last:-9999,
-   orders:new Map(),known:false,intercepts:cv?1:rank+1,ammo:cv?0:1+rank,reload:0,asw:1,
+   orders:new Map(),known:false,reload:0,
    sorties:cv?rank+(breakout?2:1):0,nextRaid:[2700,1500,720][rank],pace:15+rank*2+(breakout?2:0)};
   Object.defineProperty(a,'inbound',{get:()=>rounds.some(r=>r.ours&&r.to===a&&!r.outcome)});
   if(cv)quarry=a;
   return a
  });
  if(largeHunt)addSecondGroup(rank,y);
+ fitMagazines();
  $('reports').innerHTML='';
  log('ORDERS',huntOrders,mint);
  log('SEARCH','Westbound carrier group · launch a Helix or advance into the amber search sector.',amber);
@@ -182,33 +181,18 @@ function huntOpponent(a,dt){
   }
   }
   const sub=assets.filter(v=>v.kind==='sub'&&v.alive).sort(distance)[0];
-  if(a.asw&&sub&&dist(a,sub)<5&&clearPath(a,sub)){
-   a.asw--;launchThreat(a,sub,'Mk 46')
+  if(sub&&dist(a,sub)<5&&clearPath(a,sub)&&t>=(a.aswNext||0)){
+   const torpedo=readyBattery(a,'asw',dist(a,sub));
+   if(expend(a,torpedo)){a.aswNext=t+challenge.interval;launchThreat(a,sub,torpedo.name)}
   }
  }
- if(!victim||(!a.ammo&&!a.salvos)||t<a.reload||dist(a,victim)>(a.air?20:challenge.engage)||!clearPath(a,victim))return;
- if(a.salvos&&dist(a,victim)<14){
-  Object.assign(a,{seen:true,known:true,fired:true,last:t,fix:{x:a.x,y:a.y},error:.6});
-  a.salvos--;a.reload=t+challenge.interval;
-  rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon:{name:'16-inch Mk 7 salvo',type:'gun'}});
-  log('WARNING','Heavy gunfire against '+victim.name,red);alertSpeed();return
- }
- if(!a.ammo)return;
- a.ammo--;a.reload=t+challenge.interval;
+ if(!victim||t<a.reload||dist(a,victim)>(a.air?20:challenge.engage)||!clearPath(a,victim))return;
+ const weapon=a.air?{name:'AGM-84 Harpoon',type:'missile',store:'ammo'}:surfaceShot(a,victim);
+ if(!expend(a,weapon))return;
+ a.reload=t+challenge.interval;
  Object.assign(a,{known:true,seen:true,fired:true,fix:{x:a.x,y:a.y},last:t,error:.6});
- rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon:{name:a.air?'AGM-84 Harpoon':'RGM-84 Harpoon',type:'missile'}});
- alertSpeed();log('WARNING',a.id+' fired at '+victim.name+'!',red);say('Incoming missile.')
-}
-function huntGuard(r){
- if(!r.ours||r.checked||r.weapon.type!=='missile'||dist(r,r.to)>7)return false;
- r.checked=true;
- const defender=targets.find(a=>!a.air&&!a.departed&&operational(a)&&a.intercepts&&dist(a,r.to)<18&&t>=(a.guardReady||0));
- if(!defender)return false;
- defender.intercepts--;defender.guardReady=t+60;
- if(random()<(difficulty==='low'?.35:difficulty==='medium'?.6:.8)){
-  resolve(r,'Intercepted');return true
- }
- return false
+ rounds.push({x:a.x,y:a.y,from:a,to:victim,age:0,weapon});
+ alertSpeed();log('WARNING',a.id+' fired at '+victim.name+'!',red);if(weapon.type==='missile')say('Incoming missile.')
 }
 function huntAirFile(v){
  $('fileTag').textContent='Air contact';$('fileName').textContent=v.id+' · '+classText(v);

@@ -3,7 +3,6 @@ if(twin){
  for(const [id,name,year] of [['FFG-40','Halyburton',1984],['FFG-39','Doyle',1983]]){
   hulls[id]=['us','USS '+name,year];
   book[id]=book['FFG-36'];
-  weaponSystems[id]=weaponSystems['FFG-36'];
   defences[id]=defences['FFG-36'];
  }
  october['FFG-40']=['Exercise assignment','Commissioned in 1984. Iceland Basin position and helicopter assignment are unverified.','US Navy record','https://www.history.navy.mil/research/archives/Collections/command-operations-reports/ships/h/halyburton-ffg-40-i.html'];

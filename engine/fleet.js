@@ -23,8 +23,7 @@ if(fleetExercise){
  hulls[id]=['kirov','Kirov',1980];
  book[id]=['Kirov','Nuclear missile cruiser',252,28000,30,'Tall stepped superstructure, paired masts and a long forward missile deck.','Three helicopter spots in the exercise complement.','Heavy twin-shaft machinery'];
  navies.kirov={fleet:'Soviet Navy',project:'Project 1144',attack:'SS-N-19',guard:'SA-N-6',radar:'Air and surface search',sonar:'Hull search in this exercise',
- arms:'20 SS-N-19 anti-ship missiles · SA-N-6 air defence · limited exercise firing allowances',air:'Ka-27PL · three scouts under Soviet command',sources:[['US assessment · 1985',fleetSources.cruiser]]};
- weaponSystems[id]=[['SS-N-19 Granit',20,72,'missile'],['SA-N-6 Fort',12,32,'sam']];
+ arms:'20 SS-N-19 anti-ship missiles · SA-N-6 air defence · Osa-M · AK-100 · AK-630 · Metel',air:'Ka-27PL · three scouts under Soviet command',sources:[['US assessment · 1985',fleetSources.cruiser]]};
  defences[id]=['','Sonar warning and evasive turn',fleetSources.cruiser];
  october[id]=['Exercise assignment','The Northern Fleet operation and air detachment are fictional.','US assessment',fleetSources.cruiser];
  photos[id]=profilePlate('M20 94H364L532 82L504 120H45Z M113 94V75H147V62H194V48H216V74H249V59H284V39H318V71H338V94Z M174 63L183 18H189L195 63Z M160 23H209V30H160Z M301 45V10H306V45Z M281 19H323V27H281Z M69 95V83H90V95Z M350 94V86H442V90Z','Kirov / Project 1144');
@@ -67,7 +66,7 @@ function addSecondGroup(rank,y){
  extra.forEach((model,i)=>{
   const id='T-0'+(targets.length+1),x=sealift?396+i*12:406;
   const a={...unit(id,x,other+(sealift?(i%2?7:-7):0),270,20),model,id,start:0,orders:new Map(),known:false,
-   sweeps:0,listen:0,last:-9999,ammo:duel?8:0,salvos:duel?14:0,reload:0,intercepts:duel?rank+1:0,asw:0,pace:sealift?21+2*rank:18+rank*2};
+   sweeps:0,listen:0,last:-9999,reload:0,pace:sealift?21+2*rank:18+rank*2};
   hulls[id]=sealift?['sl7','Military transport '+(i+1),1986]:hulls[model];
   book[id]=sealift?['Algol','Fast sealift ship',288.4,55000,33,'Long cargo decks with heavy cargo cranes.','Military cargo · exercise transport.','Twin steam turbines']:book[model];
   photos[id]=photos[sealift?'sl7':model];credits[id]=credits[sealift?'sl7':model];

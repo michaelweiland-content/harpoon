@@ -32,7 +32,7 @@ s=s.replace("if(match)details+=grid", """if(match&&credits[v.id]){
  details=archiveImage(sample,enemy&&!v.visual)+'<details><summary>Schematic silhouette</summary>'+details+'</details>';
  }
  if(match)details+=grid""")
-s=s.replace('const classText=',"const photos="+json.dumps(pictures)+";\n"+get('archive.js')+get('october.js')+get('asw.js') +get('defence.js')+get('twin.js')+get('helix.js')+get('capital.js')+get('fleet.js')+get('hunt.js')+"\nconst classText=")
+s=s.replace('const classText=',"const photos="+json.dumps(pictures)+";\n"+get('archive.js')+get('october.js')+get('asw.js') +get('defence.js')+get('twin.js')+get('helix.js')+get('capital.js')+get('fleet.js')+get('hunt.js')+get('magazines.js')+"\nconst classText=")
 s=s.replace('Paused · 1986 class data · Schematic profiles · Simulated combat','Paused · Period equipment · Simulated stores and combat')
 s=s.replace("v.name+' · '+hulls[v.id][2]", "v.name").replace("fit(v.id).project+' · '+cls+' class'","fit(v.id).project+' · '+cls+' class · '+hulls[v.id][2]")
 s=s.replace("$('sheet').innerHTML=details;", "if(!enemy)details+=chronology(v.id);$('sheet').innerHTML=details;")
@@ -41,7 +41,7 @@ s=s.replace('<div class=actions>', '<div id=vertical hidden><label for=level></l
 s=s.replace('<aside><section>', '<aside><section><div class=row id=picker><select id=unitPicker aria-label="Command unit"></select><button id=locate>Locate</button></div>')
 s=s.replace("const classText=a=>","const classText=a=>a.visual?hulls[a.id][1]+' · '+book[a.id][0]:a.air?(a.classified?a.helix?'Probable Ka-27PL · Helix-A':'Probable Tu-95RTs · Bear D':'Unidentified aircraft'):a.submerged?(a.classified?'Probable '+boats[a.id].cls:'Submarine contact'):")
 s=s.replace('<div class=actions>', '<label id=contactRow>Track<select id=contactPick aria-label="Target track"></select></label><div class=actions>')
-s=s.replace("v.fired?'Missile launch observed.", "v.visual?'Hull identified visually.':v.fired?'Missile launch observed.")
+s=s.replace("v.fired?'Missile launch observed.", "v.visual?'Hull identified visually.':v.fired?'Weapons fire observed.")
 s=s.replace('function inspect(v){\n const file=', 'function showRecord(v){\n const file=')
 s=s.replace('<div id=dock>', '<button id=warning hidden></button><div id=dock>').replace('✈ Patrols','✈ Launch / Patrols')
 s=s.replace('<div id=vertical hidden>', '<div id=defence><div class=row><button id=evade>Evade</button><button id=autoEvade></button><button id=tow></button></div><small id=defNote></small></div><div id=vertical hidden>')
@@ -57,7 +57,7 @@ s=s.replace("const classText=a=>", "const classText=a=>hunt&&!a.visual?(a.classi
 s=s.replace("const refs=Object.keys(hulls).map", "const refs=Object.keys(hulls).filter(id=>!hunt||['C-01','C-02','C-04','CVN-68','FFG-36','FFG-40','FFG-39','C-05','BB-61'].includes(id)).map")
 s=s.replace("if(match&&v.id===flagshipId)", "if(match&&(v.id===flagshipId||['CVN-68','BB-61','SL7','C-05'].includes(v.model||v.id)))")
 s=s.replace("if(enemy&&match)$('subtitle').textContent='Soviet Navy · '", "if(enemy&&match)$('subtitle').textContent=(hunt?'US Navy · ':'Soviet Navy · ')")
-s=s.replace("v.ammo+' / 4'", "v.ammo+(v.id==='C-05'?' / 20':hunt?' / 8':' / 4')").replace("v.def+' / 2'", "v.def+(v.id==='C-05'?' / 12':hunt||v.id==='BB-61'?' / 6':' / 2')")
+s=s.replace("[fit(v.id).attack,v.ammo+' / 4'],['Guard actions',v.def+' / 2'],", "")
 s=s.replace("Radar and machinery noise point to the same class.", "Sensor reports indicate a probable class.")
 missions=[
  ('echo','Echo Passage','Escort two of three merchants.'),

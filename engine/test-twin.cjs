@@ -19,7 +19,7 @@ for(const level of ['low','high','medium']){
  const ship=targets[0],victim=merchants()[0];
  Object.assign(ship,project(victim,90,8));
  opponent(ship,1);
- assert.equal(ship.intercepts,level==='high'?2:0);
+ assert.equal(ship.def,48);assert.equal(8-ship.ammo+(2000-ship.reserve)/8,1);
  assert.equal(ship.reload,difficultyProfiles[level].interval);
  assert.equal(rounds.length,1);
 }
@@ -51,7 +51,7 @@ for(const id of escorts().filter(v=>v.id.startsWith('FFG-')).map(v=>v.id)){
  assert(sub.known);patrolAttack(hawk,sub);launch(hawk,sub);assert.equal(hawk.aswAmmo,1);
  assert.equal(rounds.at(-1).weapon.type,'asw');
  recall(hawk);patrol(hawk,1);assert(hawk.service);assert.equal(host.magazine.aswAmmo,3);
- assert.equal(host.magazine.buoys,49);assert.equal(host.aswAmmo,4);
+ assert.equal(host.magazine.buoys,49);assert.equal(host.aswAmmo,6);
  for(const other of assets.filter(v=>seahawk(v)&&v!==hawk))assert.equal(other.base.magazine.aswAmmo,4);
  patrol(hawk,hawk.service.total);assert.equal(hawk.aswAmmo,2);assert.equal(hawk.buoys,12);
  assert.equal(hawk.mount,0);sink(host);assert(!hawk.alive);assert(assets[1].alive)
@@ -108,6 +108,10 @@ if(carrier){
  assert.equal(cap.length,4);
  assert(cap.every(v=>v.cap&&v.ammo===2&&v.sortie===cap[0].sortie&&dist(v.goal,cap[0].goal)<.01));
  assert.equal(host.sparrows.ammo,104);
+ const grouped=chartFlights().find(m=>m.sortie===cap[0].sortie);
+ assert.equal(grouped.members.length,4);
+ flightMembers(grouped);$('member2').onclick();assert.equal(selected,cap[2]);
+ const old=cap[2].x;cap[2].x+=60;assert(chartFlights().includes(cap[2]));cap[2].x=old;
  recall(cap[1]);assert.equal(cap[1].mode,'Returning');assert.equal(cap[0].mode,'Transit');
  flightPanel(host);$('wingControl2').onclick();assert.equal(selected,cap[2]);
  host.group=4;
@@ -199,7 +203,7 @@ if(flagshipId){
   for(let j=0;j<3;j++)airReport(h);
   assert(h.known);patrol(fighter,1);assert.equal(fighter.target,h);launch(fighter,h);
   assert.equal(rounds.at(-1).weapon.name,'AIM-7 Sparrow');assert.equal(fighter.ammo,3);
-  assert.equal(f.def,8);assert.equal(fighter.mode,'Loiter');
+  assert.equal(f.def,24);assert.equal(fighter.mode,'Loiter');
   const strike=flights.find(v=>v.airframe==='intruder');assert(launchFromDeck(strike));assert.equal(strike.mode,'Transit');
   for(let j=0;j<150;j++){Object.assign(f,project(f,90,15/3600));patrol(strike,1)}
   recall(strike);
@@ -230,7 +234,7 @@ for(const v of basedFlights(keflavik))v.plan={type:'screen',mount:0,level:2000,c
 basePanel();unlock=()=>{};$('launchPair').onclick();
 assert.equal(assets.filter(deployed).length,5);
 assert.equal(new Set(basedFlights(keflavik).map(v=>v.goal.y)).size,2);
-S=3;assert.equal(new Set(basedFlights(keflavik).map(v=>symbolPoint(v).y)).size,4);
+S=3;assert.equal(chartFlights().find(v=>v.base===keflavik).members.length,4);
 for(let n=0;n<300&&!finished;n++)tick(1);
 reset();for(const v of merchants().slice(0,4))v.x=gate.x;assert.equal(missionResult(),'');
 merchants()[4].x=gate.x;assert.equal(missionResult(),'Passage secured');
@@ -240,8 +244,10 @@ for(const mode of ["Unopposed","Automatic defence","Escorts engaged"]){
  reset();if(quiet)targets=[];started=run=true;
  for(let i=0;i<32401&&!finished;i++){
   if(mode==='Escorts engaged'&&i%60===0){
-   for(const a of tracks().filter(v=>!v.submerged&&!v.air&&!v.inbound)){
-    for(const s of escorts().filter(v=>commandable(v)&&v.ammo).slice(0,2))a.orders.set(s,0)
+   for(const a of tracks().filter(v=>!v.air&&!v.inbound)){
+    const options=escorts().filter(commandable).map(s=>({s,i:mounts(s).findIndex((m,i)=>compatible(s,a,i)&&stock(s,i)&&dist(s,a.fix)<m.radius)})).filter(o=>o.i>=0);
+    for(const {s,i} of options.slice(0,2))a.orders.set(s,i);
+    if(a.submerged&&commandable(assets[0])){matchWeapon(assets[0],a);patrolAttack(assets[0],a)}
    }
   }
   tick(1)

@@ -78,7 +78,7 @@ article.large small:after{content:' / FLEET';font-weight:700}
 <p>For <b>Northern Anchor</b>, select Iowa and plot a point inside the blue box. Keep her operational there for ten consecutive minutes. Use the Nimitz flight deck and Keflavík to protect both columns. Keep both capital ships afloat.</p>
 </details>
 <details><summary>Choose a difficulty</summary>
-<p><b>Low</b> gives you more time between attacks. <b>Medium</b> keeps the original balance. On <b>High</b>, reinforcements arrive earlier and enemy destroyers favour less protected targets. Each destroyer can try to intercept two missiles, with a 45-second gap between attempts. Try coordinating your attacks. Your objectives and equipment stay the same.</p>
+<p><b>Low</b> gives you more time between attacks. <b>Medium</b> keeps the original balance. On <b>High</b>, reinforcements arrive earlier and enemy destroyers favour less protected targets. Both sides use the same ship inventories at every difficulty.</p>
 <p>To switch levels after opening a scenario, use <b>Briefing</b>, select <b>Difficulty on restart</b> and click <b>Restart mission</b>. This starts a new crossing.</p>
 </details>
 <details><summary>Read the chart and move your units</summary>
@@ -90,6 +90,11 @@ article.large small:after{content:' / FLEET';font-weight:700}
 <p>Look for <b>C</b> surface contacts, <b>S</b> submarines, <b>A</b> aircraft and <b>H</b> helicopters. Keep radar or sonar coverage on a contact to refresh its position. A stale track blocks firing.</p>
 <p>Click a contact to see compatible units, nearest first. Check each weapon’s range in nautical miles. <b>Select unit</b> lets you inspect a responder. <b>Attack</b>, <b>Queue attack</b> or <b>Launch &amp; attack</b> commits it. Surface escorts keep their course, so you may need to steer closer.</p>
 <p>For a joint attack, choose <b>Add a second unit</b> and then <b>Assign both</b> or <b>Launch &amp; attack with both</b>. Each unit fires when ready. To change a queued weapon, cancel the order and issue it again.</p>
+</details>
+<details><summary>Check weapons, reloads and damage</summary>
+<p>Open <b>Unit details</b> and scroll to <b>Weapons and magazines</b>. Each row shows remaining and starting rounds, the launcher, and any reload or repair time. A single gun order can spend several shells.</p>
+<p>On a Perry frigate the four Harpoons and 36 Standards share one Mk 13 launcher. After either fires, the other must wait. <b>Guard</b> draws on the same missiles as manual air defence. Close-in guns use their own ammunition. A magazine hit can destroy rounds and temporarily isolate the remaining stores.</p>
+<p>Once a contact is classified, its report estimates stores from the class load and observed fire. You can miss launches while the contact is out of sight.</p>
 </details>
 <details><summary>Find submarines and protect the convoy</summary>
 <p>Keep <b>Sonar</b> on aboard HMS Conqueror. When an S track appears, select it, choose Conqueror and check for <b>Mk 24 Tigerfish</b> before ordering an attack. An airborne Orion can use <b>Drop buoy</b> over water to extend the search.</p>
@@ -104,7 +109,7 @@ article.large small:after{content:' / FLEET';font-weight:700}
 <details><summary>Command a carrier flight in Northern Shield</summary>
 <p>Select <b>USS Nimitz</b>, pick a squadron and open <b>Group launch</b>. Choose a flight size or tick individual aircraft. Pick a shared loadout and mission, then plot a station or select a compatible contact.</p>
 <p>For your first patrol, choose two F-14As with Sparrows and <b>Combat air patrol</b>. Launch them to intercept confirmed air contacts automatically. If the crew needs time to change weapons, <b>Prepare &amp; launch</b> sends the flight up when everyone is ready.</p>
-<p>Click any airborne aircraft to give it separate orders. Reopen <b>Group launch</b> to recall the whole flight, including members you redirected.</p>
+<p>Flights launched together from the carrier or Keflavík share a chart symbol marked ×2, ×4 or the current count. Click it to choose an aircraft for separate orders. Distant members split off automatically. Reopen <b>Group launch</b> to recall the whole flight, including members you redirected.</p>
 </details>
 <div class="keys" aria-label="Keyboard shortcuts">
 <span><kbd>Space</kbd> Start or pause</span><span><kbd>A</kbd> Attack or cancel order</span><span><kbd>Esc</kbd> Cancel plotting or skip combat view</span>
@@ -140,7 +145,7 @@ const huntSettings={
 const settings={
  low:'Reinforcements arrive later. Enemy ships wait longer between shots.',
  medium:'Original balance. Expect steady pressure from ships and submarines.',
- high:'Earlier attacks. Destroyers fire more often and can intercept missiles.'
+ high:'Earlier attacks. Destroyers fire more often and seek gaps in the screen.'
 };
 const choices=document.getElementById('choices');
 choices.innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<article class="${role.startsWith('Soviet')?'soviet':'nato'}${i>=6?' large':''}">

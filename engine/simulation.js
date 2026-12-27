@@ -22,7 +22,7 @@ const scenario='echo';
 const difficultyProfiles={
  low:{name:'Low',arrival:1.25,decision:180,engage:12,interval:1200,withdraw:65,helo:600,subSpeed:8,subRange:2.5,guardWeight:0},
  medium:{name:'Medium',arrival:1,decision:90,engage:17,interval:720,withdraw:52,helo:150,subSpeed:12,subRange:4,guardWeight:4},
- high:{name:'High',arrival:.65,decision:30,engage:24,interval:360,withdraw:35,helo:60,subSpeed:16,subRange:6,guardWeight:8,intercepts:2,engageScreen:true}
+ high:{name:'High',arrival:.65,decision:30,engage:24,interval:360,withdraw:35,helo:60,subSpeed:16,subRange:6,guardWeight:8,engageScreen:true}
 };
 const requestedLevel=typeof location==='undefined'?null:new URLSearchParams(location.search).get('difficulty');
 let difficulty=Object.hasOwn(difficultyProfiles,requestedLevel)?requestedLevel:'medium';
@@ -113,26 +113,14 @@ function radarReach(s,a){
  const horizon=2.23*(Math.sqrt(height)+Math.sqrt(target));
  return Math.min(horizon,s.airframe==='hawkeye'?78:s.kind==='plane'?52:seahawk(s)?32:s.kind==='helo'?(hunt?40:24):27)*(1-.22*weatherAt(s).rain)
 }
-// Historical weapon families with independent, deliberately abstract mission budgets.
+// Aircraft are loaded from their host's aviation stores.
 const weaponSystems={
  seahawk:[['Mk 46 · ASW',2,2,'asw']],
- F88:[['MM38 Exocet',4,21,'missile'],['40 mm Bofors',8,4,'gun']],
- 'FFG-36':[['RGM-84 Harpoon',4,34,'missile'],['Mk 75 · 76 mm',8,7,'gun']],
- sub:[['Mk 8 Mod 4',3,2.46,'torpedo']],
- helo:[['Sea Skua',4,12,'missile']],
- plane:[['AGM-84 Harpoon',2,30,'missile']]
+ helo:[['Sea Skua',4,12,'missile'],['Mk 46 · ASW',2,2,'asw']],
+ plane:[['AGM-84 Harpoon',2,30,'missile'],['Mk 46 · ASW',8,2,'asw']]
 };
-const antiSub={
- F88:['Mk 46 · STWS',4,5,'asw'],
- 'FFG-36':['Mk 46 · Mk 32',4,5,'asw'],
- sub:['Mk 24 Tigerfish',3,10,'asw'],
- helo:['Mk 46 · ASW',2,2,'asw'],
- plane:['Mk 46 · ASW',8,2,'asw']
-};
-for(const key in antiSub)weaponSystems[key].push(antiSub[key]);
-weaponSystems.F88.push(['Sea Wolf',2,5,'sam']);
-weaponSystems['FFG-36'].push(['SM-1MR',2,24,'sam']);
 function mounts(s){
+ if(s.manualWeapons)return s.manualWeapons;
  return weaponSystems[aircraftType(s)||s.id].map(([name,max,radius,type],i)=>{
   const store=type==='sam'&&!airUnit(s)?'def':type==='asw'?'aswAmmo':i?'reserve':'ammo';
   return {name,max:airUnit(s)?flightFit(s)[store]:max,radius,type,store}
@@ -252,13 +240,13 @@ function reset(){
  }));
  ships=[...screen,...convoy].map(([name,id,dx,dy,lane],i)=>{
   const escort=i<screen.length;
-  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId||id==='BB-61',radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,ammo:4,def:2,requested:15,manual:false}
+  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId||id==='BB-61',radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,requested:15,manual:false}
  });
  // C-03 (Slava) was in the Mediterranean. Keep the archive ID reserved.
  buoys=[];
- targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:twin?4:2,reload:0}));
- if(station)targets.push({...unit('C-05',410,464,270,17),id:'C-05',start:6800,index:3,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:20,reload:0});
- for(const host of targets){host.intercepts=challenge.intercepts||0;host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
+ targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,reload:0}));
+ if(station)targets.push({...unit('C-05',410,464,270,17),id:'C-05',start:6800,index:3,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,reload:0});
+ for(const host of targets){host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
  seedBoats();
  targets.push({...unit('A-01',310,388,180,305),id:'A-01',air:true,start:1900,last:-9999,sweeps:0,known:false});
  if(twin)targets.push({...unit('A-02',384,377,180,305),id:'A-02',air:true,start:14600,last:-9999,sweeps:0,known:false});
@@ -278,10 +266,9 @@ function reset(){
   assets.push({...unit('Seahawk '+host.id.slice(4),x,y,heading,0),kind:'helo',airframe:'seahawk',base:host,mode:'Ready',goal:{x,y},cruise:125,endurance:3,depth:0,radar:true,sonar:false,ammo:0,esm:true,mad:true})
  }
  if(carrier)embarkWing(flagship());
- for(const v of [...escorts(),...assets]){v.mount=0;const systems=mounts(v);v.reserve=0;for(const m of systems)v[m.store]=m.max}
+ fitMagazines();
+ for(const v of [...escorts(),...assets]){v.mount=0;if(v.battery)continue;const systems=mounts(v);v.reserve=0;for(const m of systems)v[m.store]=m.max}
  for(const v of assets.filter(buoyCarrier)){v.buoys=flightFit(v).buoys;if(aircraftType(v)==='plane')v.base=keflavik}
- if(station)iowaShip().def=6;
- if(battle)flagship().def=6;
  resetStores();assets[0].mode='Formation';
  assets.forEach((v,i)=>{v.level=defaultLevel(v);v.altitude=0;v.normal=v.cruise});
  focus=targets[0];Object.assign(focus,{seen:true,last:0,fix:{x:focus.x-1,y:focus.y+2},error:4});
@@ -398,17 +385,18 @@ function sink(s){
  if(assisting&&!assisting.alive)assisting=null;
  replaceSelection()
 }
-const ready=(s,a)=>(s?.escort||s?.kind&&s.target===a&&(s.kind==='sub'||s.altitude>0))&&commandable(s)&&compatible(s,a,orderSlot(s,a))&&!a.lost&&stock(s,orderSlot(s,a))>0&&a?.known&&a.alive&&!inFlight(s,a)&&t-a.last<120&&dist(s,a.fix)<=loadout(s,orderSlot(s,a)).radius;
+const ready=(s,a)=>(s?.escort||s?.kind&&s.target===a&&(s.kind==='sub'||s.altitude>0))&&commandable(s)&&compatible(s,a,orderSlot(s,a))&&!a.lost&&!waitForMount(s,loadout(s,orderSlot(s,a)))&&stock(s,orderSlot(s,a))>0&&a?.known&&a.alive&&!inFlight(s,a)&&t-a.last<120&&dist(s,a.fix)<=loadout(s,orderSlot(s,a)).radius;
 const canFire=()=>ready(selected,focus);
 function launch(s,a){
  if(!ready(s,a))return;
- const weapon=loadout(s,orderSlot(s,a));s[weapon.store]--;releaseOrder(a,s,true);alertSpeed();
+ const weapon=loadout(s,orderSlot(s,a));if(!expend(s,weapon))return;releaseOrder(a,s,true);alertSpeed();
  const r={x:s.x,y:s.y,from:s,to:a,ours:true,age:0};
  r.weapon=weapon;r.torpedo=['torpedo','asw'].includes(weapon.type);
  if(weapon.type==='bomb'){
   r.course=bearing(s,a.fix);r.duration=Math.max(3,Math.sqrt(s.altitude/16));r.rate=dist(s,a.fix)/r.duration
  }
- if(weapon.type==='torpedo'){
+ if(weapon.name==='53-65K')r.wake=true;
+ else if(weapon.type==='torpedo'){
   // Freeze the game track at launch. Later observations cannot steer a Mk 8.
   const aim=project(a.fix,a.heading,dist(s,a.fix)*a.speed/45.5);
   r.course=bearing(s,aim);r.end=project(s,r.course,weapon.radius)
@@ -421,36 +409,38 @@ function opponent(a,dt){
  if(hunt)return huntOpponent(a,dt);
  if(a.helix)return helixPatrol(a,dt);
  if(a.air)return airPass(a,dt);
+ if(!operational(a))return;
  if(a.submerged)return boatPatrol(a,dt);
  const m=merchants();if(flagshipId&&flagship().alive)m.push(flagship());if(station&&iowaShip().alive)m.push(iowaShip());if(!m.length)return;
  if(t>=a.nextDecision||!a.prey?.alive){
  a.nextDecision=t+challenge.decision;
- const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&s.def&&dist(s,v)<10).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
+ const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&guardWeapons(s).some(m=>dist(s,v)<guardRadius(m))).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
  a.prey=m.sort((x,y)=>score(x)-score(y))[0];
  const threat=escorts().some(s=>dist(a,s)<15);
- a.mode=a.hp<challenge.withdraw||!a.ammo?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
+ a.mode=a.hp<challenge.withdraw||(!a.ammo&&!a.reserve)?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
  }
  deckCycle(a);
  const prey=a.prey,side=a.index%2?-1:1;
  const goal=a.mode==='Withdraw'?project(a,bearing(prey,a),8):a.mode==='Evade'?project(a,bearing(a,prey)+90*side,4):a.mode==='Flank'?project(prey,side*110,10):prey;
  advance(a,goal,a.mode==='Approach'?18:25,dt);
- if(!a.ammo||a.hp<challenge.withdraw||t<a.reload)return;
+ if(a.hp<challenge.withdraw||t<a.reload)return;
  const canEngage=v=>dist(a,v)<Math.min(challenge.engage,radarReach(a,v))&&clearPath(a,v);
  const v=canEngage(prey)?prey:challenge.engageScreen&&escorts().filter(operational).sort((l,r)=>dist(a,l)-dist(a,r)).find(canEngage);
  if(v){
- a.known=a.fired=true;a.ammo--;a.reload=t+challenge.interval;a.nextDecision=t;
+ const weapon=surfaceShot(a,v);if(!expend(a,weapon))return;
+ a.known=a.fired=true;a.reload=t+challenge.interval;a.nextDecision=t;
  Object.assign(a,{seen:true,fix:{x:a.x,y:a.y},last:t,error:.5});
- rounds.push({x:a.x,y:a.y,to:v,from:a,age:0,weapon:{name:fit(a.id).attack,type:'missile'}});alertSpeed();
- log('WARNING',a.id+' fired '+(a.classified?fit(a.id).attack:'a missile')+' at '+v.name+'!',red);say('Incoming missile.');tone(520,.4,0,940)
+ rounds.push({x:a.x,y:a.y,to:v,from:a,age:0,weapon});alertSpeed();
+ log('WARNING',a.id+' fired '+(a.classified?weapon.name:weapon.type==='gun'?'guns':'a missile')+' at '+v.name+'!',red);if(weapon.type==='missile')say('Incoming missile.');tone(520,.4,0,940)
  }
 }
 function resolve(r,result){
  r.outcome=result;
  if(result==='Hit'){
  const s=r.to,loss=({gun:19,asw:90}[r.weapon?.type]??(r.ours?54:48))+random()*24;
- s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'||s.model==='BB-61'?.42:s.id==='C-05'?.55:s.model==='CVN-68'?.45:s.id==='CVN-68'?.6:r.from?.id==='BB-61'&&r.weapon.type==='gun'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
+ s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'||s.model==='BB-61'?.42:s.id==='C-05'?.55:s.model==='CVN-68'?.45:s.id==='CVN-68'?.6:r.weapon.name==='16-inch Mk 7 salvo'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
  if(!s.hp||s.air){sink(s);r.outcome=s.air?'Destroyed':'Sunk';if(r.ours)say('Target destroyed.')}
- else{if(!r.ours)standDown(s);log('DAMAGE',s.name+(s.submerged||s.kind==='sub'&&s.depth>0?' hit · underwater damage.':' hit · fire and flooding reported.'),amber);if(!r.ours)alertSpeed()}
+ else{weaponDamage(s);if(!r.ours)standDown(s);log('DAMAGE',s.name+(s.submerged||s.kind==='sub'&&s.depth>0?' hit · underwater damage.':' hit · fire and flooding reported.'),amber);if(!r.ours)alertSpeed()}
  }else log('COMBAT',r.to.name+' · '+result,blue);
  if(r.detached)film({...r,terminal:true});
  if(!r.ours){film({...r,incoming:true});rumble(900,1,.28)}
@@ -483,7 +473,7 @@ function tick(dt){
  r.age+=dt;
  if(!r.to.alive||r.to.departed){resolve(r,'Miss');continue}
  if((r.torpedo||r.weapon.type==='subAttack')&&torpedoDefence(r))continue;
- if(['asw','subAttack'].includes(r.weapon.type)){
+ if(r.wake||['asw','subAttack'].includes(r.weapon.type)){
   // Abstract underwater combat. Shipboard missile guards cannot stop a torpedo.
   const step=dt*40/3600;
   if(r.age>1200)resolve(r,'Miss');
@@ -496,20 +486,7 @@ function tick(dt){
   if(r.age>=r.duration)resolve(r,dist(r,r.to)<.18&&random()<.65?'Hit':'Miss');
   continue
  }
- // On High, a destroyer can engage one incoming missile at a time.
- if(hunt&&huntGuard(r))continue;
- if(!hunt&&r.ours&&r.weapon.type==='missile'&&r.to.intercepts&&!r.checked&&dist(r,r.to)<5){
-  r.checked=true;
-  const defender=r.to;
-  if(operational(defender)&&t>=(defender.guardReady||0)){
-   defender.intercepts--;defender.guardReady=t+45;
-   if(random()<.8){resolve(r,'Intercepted');continue}
-  }
- }
- if(!r.ours&&r.weapon.type!=='gun'){
- const s=escorts().find(s=>operational(s)&&s.guard&&s.def&&dist(s,r)<(s.id==='BB-61'?1.5:9));
- if(s&&!r.checked){r.checked=true;s.def--;if(random()<.82){resolve(r,'Intercepted');log('GUARD',s.name+' · '+fit(s.id).guard+' intercepted the threat.',mint);say('Missile intercepted.');continue}}
- }
+ if(missileDefence(r))continue;
  if(r.torpedo){
   const step=dt*45.5/3600;
   Object.assign(r,project(r,r.course,step));
@@ -518,7 +495,7 @@ function tick(dt){
   continue
  }
  const step=dt*(r.weapon?.name==='SS-N-19 Granit'?950:r.weapon?.type==='sam'?1080:r.weapon?.type==='gun'?960:r.ours?510:460)/3600*Math.min(1,r.age/7);
- const expired=r.age>380;
+ const expired=r.age>Math.max(380,(r.weapon.radius||0)*9);
  if(dist(r,r.to)<=step||expired)resolve(r,expired||random()<(r.ours?.12:.09)?'Miss':'Hit');
  else Object.assign(r,project(r,bearing(r,r.to),step))
  }

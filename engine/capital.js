@@ -15,11 +15,10 @@ for(const id of station||duel?['CVN-68','BB-61']:hunt?['CVN-68']:flagshipId?[fla
  navies[id]={fleet:'US Navy',project:id,attack:cv?'Carrier air wing':'Harpoon',guard:cv?'Sea Sparrow':'Phalanx',
  radar:cv?'SPS-48 and SPS-49 air search · surface search':'SPS-49 air search · SPS-67 surface search',
  sonar:'Screen and aircraft provide acoustic coverage.',
- arms:cv?'Sea Sparrow · Phalanx · flight operations':'Nine 16-inch/50 Mk 7 guns · Harpoon · Phalanx. Secondary guns and Tomahawk are outside the exercise.',
+ arms:cv?'Sea Sparrow · Phalanx · flight operations':'Nine 16-inch/50 Mk 7 guns · Harpoon · Phalanx. Twelve 5-inch guns · 32 Tomahawk positions with an estimated variant mix.',
  air:cv?'CVW-8 · 86 aircraft across nine squadrons · estimated strength':'Landing area · no assigned aircraft',
  sources:[['US Navy history',ref]]};
  october[id]=['Exercise assignment','In service in October 1986. Location, stores, aircraft and individual equipment fits are scenario assumptions.','US Navy history',ref];
- weaponSystems[id]=cv?[['RIM-7 Sea Sparrow',8,8,'sam']]:[['16-inch Mk 7 salvo',14,19,'gun'],['RGM-84 Harpoon',8,34,'missile']];
  const silhouette=cv?'M22 88H540L523 100H490L471 123H77L58 105H32Z M164 88V65H179V51H205V60H221V88Z M187 52V22H191V52Z M169 37H206V41H169Z M82 88L69 77H81L92 82H117L125 88Z M339 88L326 76H338L348 82H377L388 88Z':
  'M23 96H443L536 84L517 112L489 123H49Z M151 96V82H205V71H286V49H318V80H353V96Z M210 76V51H231V76Z M251 75V49H267V75Z M297 53V19H301V53Z M278 36H319V40H278Z M76 93L84 80H119L126 96Z M87 85L28 76V73L87 81Z M345 93V73H383L389 86H399V78H433L444 95Z M376 79L431 66V69L376 83Z M428 83L488 70V73L428 87Z';
  photos[id]=profilePlate(silhouette,name+' / '+id);credits[id]=[name+' · schematic profile','US Navy reference',ref]
