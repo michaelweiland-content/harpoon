@@ -30,8 +30,12 @@ function patrolFile(v){
  $('fileTag').textContent='Recognition guide';
  $('fileName').textContent=name;$('subtitle').textContent=subtitle;
  const unit=v.flight||(aircraftType(selected)===v.id?selected:assets.find(s=>aircraftType(s)===v.id));
- if(seahawk(unit)||unit.squadron)$('subtitle').textContent+=' · '+unit.name+' / '+unit.base.name;
- $('sheet').innerHTML=archiveImage(v.id)+patrolHardware(v.id)+'<p>'+text+'</p><div class="evidence"><small>Game weapons</small><div>'+mounts(unit).map(m=>m.name).join(' · ')+'</div></div><div class="evidence"><small>Reference</small><a href="'+link+'" target="_blank" rel="noopener">'+label+' ↗</a>'+(v.id==='sub'?'<a href="https://www.navweaps.com/Weapons/WTBR_PostWWII.php" target="_blank" rel="noopener">Mk 8 service record ↗</a>':'')+'</div><p class="dim">The scenario uses period-compatible systems. Available shots are game limits, not a documented inventory.</p>';
+ if(largeHunt&&unit.kind==='sub'&&unit.name!=='K-481'){
+  $('fileName').textContent=unit.name;
+  $('subtitle').textContent='Soviet Navy · Project 671 · fictional second boat. K-481 is the class reference.'
+ }
+ if(seahawk(unit)||unit.squadron||hunt&&unit.kind==='helo')$('subtitle').textContent+=' · '+unit.name+' / '+unit.base.name;
+ $('sheet').innerHTML=archiveImage(v.id)+patrolHardware(v.id)+'<p>'+text+'</p><div class="evidence"><small>Game weapons</small><div>'+mounts(unit).map(m=>m.name).join(' · ')+'</div></div><div class="evidence"><small>Reference</small><a href="'+link+'" target="_blank" rel="noopener">'+label+' ↗</a>'+(v.id==='sub'&&!hunt?'<a href="https://www.navweaps.com/Weapons/WTBR_PostWWII.php" target="_blank" rel="noopener">Mk 8 service record ↗</a>':'')+'</div><p class="dim">The scenario uses period-compatible systems. Available shots are game limits, not a documented inventory.</p>';
  $('use').hidden=finished||v.id!=='plane'&&!commandable(unit);
  $('use').textContent=v.id==='plane'?'Keflavík air operations':'Select unit';
  $('use').onclick=()=>{if(v.id==='plane'){const live=resumeFile;resumeFile=false;$('file').close();basePanel();if(live)resume=true;return}choose(unit);$('file').close();if($('extra').open)$('extra').close()};

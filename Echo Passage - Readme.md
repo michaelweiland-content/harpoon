@@ -1,6 +1,6 @@
 # North Atlantic Command · Iceland Basin
 
-Open **index.html** in Finder to choose a mission. Keep it alongside the four games. Each game also links to the others under **Briefing**. A newly opened scenario starts paused.
+Open **index.html** in Finder to choose a mission. Keep it alongside the nine games. Each game also links to the others under **Briefing**. A newly opened scenario starts paused.
 
 Double-click **Echo Passage.html** in Finder. It contains the engine, data, artwork, 3D library and speech. External reference links need an internet connection. **North Atlantic Command.html** remains the original version.
 
@@ -15,6 +15,43 @@ Choose Low, Medium or High on each card in **index.html**, then click **Open**. 
 | High | 35% earlier | 6 minutes | Seeks gaps in the screen and can engage escorts before reaching the convoy. Submarines close faster. |
 
 The opening contact stays in place. On High each destroyer has two opportunities to intercept incoming missiles, separated by at least 45 simulated seconds. Coordinate attacks through the contact report. These are exercise settings. Your force, weapons, mission objectives and deadline stay the same.
+
+## Fleet exercises · Missions 08–10
+
+Select **Fleet exercises** in the launcher. These are original, fictional October 1986 operations. The dates of the source records differ from the scenario date. The rosters do not claim that these ships actually sailed together.
+
+### Ocean Relay · Soviet command
+
+Two groups are moving west. Sink three of the four military transports and keep Kirov afloat. If two transports cross the red line you lose. Nimitz is a separate threat and does not count toward the transport objective. The transport tracks use exercise numbers.
+
+The [Defense Department’s 1986 annual report](https://history.defense.gov/Portals/70/Documents/annual_reports/1986_DOD_AR.pdf?ver=2016-02-25-102404-647#page=189) describes the eight-ship fast sealift programme. A [US Navy account of military sealift](https://www.history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-061/h-061-3.html) describes the SL-7 conversions and their role carrying Army vehicles. This scenario models a westbound redeployment.
+
+### Divided Sea · Soviet command
+
+Sink Nimitz and reduce Iowa below 35% hull before either active objective escapes. Keep Kirov afloat. A disabled Iowa stays on the chart. The two groups can arrive from different sectors.
+
+Both Soviet fleet exercises give you Kirov, Otlichnyy, Otchayannyy, Sovremennyy, K-481 and a second fictional Victor I. Kirov has three Ka-27PL scouts and each destroyer has one. The amber boxes mark initial search reports. The US carrier launches individual A-6E attacks and F-14A patrols. A Tomcat interception forces a scout to return. The opposing air wing is represented by selected sorties.
+
+The [US Defense Department’s Soviet Military Power 1985](https://www.cia.gov/readingroom/docs/CIA-RDP88B00745R000100140025-7.pdf#page=101) describes Kirov’s 20 SS-N-19 missiles, air defence and three helicopters. The game assigns Helix scouts, limits manual and automatic air defence to 12 shared actions and compresses engagement distances. Aircraft availability, contacts, routes and damage are simulation choices.
+
+### Northern Anchor · NATO command
+
+Protect Nimitz and Iowa while escorting six merchants through two gates. At least two merchants per lane must cross. Nimitz must also cross the centre gate. Select Iowa, use **Set course** and click inside the blue station. Stay operational there for ten continuous simulated minutes. If station keeping is interrupted before completion the timer resets. After completion Iowa is free to move.
+
+The force includes four frigates, HMS Conqueror, 86 carrier aircraft, four shipboard helicopters and four Keflavík Orions. The [US Navy’s Northern Wedding ’86 photograph](https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/ships-us/ships-usn-i/uss-iowa-bb-61/330-cfd-dn-st-87-00929.html) documents Iowa exercising off Norway. The game translates the support role into a timed station in the Iceland Basin. No shore bombardment is simulated.
+
+## Soviet Northern Fleet · Missions 06 and 07
+
+These two fictional October 1986 exercises use the same chart, sensors, weapon controls and clock as the convoy scenarios. The amber box is a report from 06:00, not a live position. Look for westbound surface tracks marked T. The route changes on restart. The red line is the American exit.
+
+**Red Horizon** gives you Otlichnyy, Otchayannyy and the Victor I submarine K-481. Find and sink USS Nimitz before she escapes or the exercise ends at 15:00. Two Perry-class frigates screen her.
+
+**Polar Breakout** adds Sovremennyy, a third American frigate and more American strike sorties. The carrier changes course during the crossing. Sink her and get an operational destroyer inside the green western recovery box by 15:00. Use Set course and adjust speed. Losing all destroyers ends the mission even if K-481 survives.
+
+- Launch a Ka-27PL from each destroyer for radar searches. Use Set course and increase altitude to widen coverage. These scouts are unarmed. Recall returns each to its own ship for servicing.
+- Maintain radar or sonar contact to classify ships. Use the contact report to assign one or two responders. A destroyer keeps its navigation orders. K-481 closes on its assigned contact.
+- Each destroyer has eight Moskit shots, six gun salvos and six shared Uragan air-defence shots. American A-6E flights appear as A tracks. Guard spends rounds automatically against incoming missiles.
+- The American wing is represented by strike sorties. Difficulty affects carrier speed, air attacks, escort fire and interception. Positions, detached aircraft, timing and combat values are game assumptions.
 
 ## Northern Shield · Mission 04
 
@@ -48,7 +85,7 @@ The deck has one full set of spare loads for the wing, comprising 96 Sparrows, 9
 
 Keep **USS Iowa** afloat, destroy two Soviet destroyers and deliver two merchants per column by 15:00 UTC. The opening surface contact is closer to Iowa than to the merchants. Use the weapon selector for 16-inch gun salvos or Harpoon. Iowa’s Phalanx guard is short-range. Iowa has no embarked helicopter in this mission. The frigates and Keflavík provide aircraft.
 
-## Soviet helicopter operations · All four missions
+## Soviet helicopter operations · NATO missions
 
 Each Project 956 destroyer can launch a Ka-27PL Helix-A. Parked aircraft stay hidden. An H track denotes a helicopter sortie. With radar contact, the watch can identify a Helix and report hovering that suggests a sonar dip. A helicopter that locates Conqueror can release one AT-1MV torpedo. Use the contact report to assign an air-defence ship or a Tomcat where available. An airborne weapon continues after its launcher is destroyed.
 

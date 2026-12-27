@@ -46,6 +46,13 @@ fieldset input:focus-visible+span{outline:2px solid white;outline-offset:2px}
 fieldset input:checked+span{background:#79f1d0;border-color:#79f1d0;color:#06222a}
 fieldset input[value=high]:checked+span{background:#ffc278;border-color:#ffc278}
 .setting{margin:0 20px 18px;font-size:14px;line-height:1.4;color:#c4d9e6}
+.soviet{border-color:#775053}.soviet small{color:#ffb2a4}.soviet svg path:first-child{fill:#d6aaa4}.soviet svg path+path{stroke:#f89182}
+article[hidden]{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filters button{cursor:pointer;border:1px solid #365364;border-radius:20px;padding:9px 16px;background:#0a1e2c;color:#c9dce8;font:600 14px system-ui}
+.filters button[aria-pressed=true]{color:#041921;background:#79f1d0}
+.filters button:focus-visible{outline:2px solid white}
+article.large small:after{content:' / FLEET';font-weight:700}
 </style>
 <main><header><b>◈ NORTH ATLANTIC COMMAND</b><span>ICELAND BASIN &nbsp; / &nbsp; 14 OCT 1986</span></header>
 <h1>Choose your command</h1>
@@ -60,6 +67,16 @@ fieldset input[value=high]:checked+span{background:#ffc278;border-color:#ffc278}
 <li><small>02 &nbsp; / &nbsp; ORDER</small><h3>Queue your first shot</h3>Choose <b>C-01</b> under <b>Track</b>. Check that <b>Exocet</b> is selected under <b>Weapon</b>, then click <b>Attack C-01</b> once. The order waits for a fresh hostile fix in range.</li>
 <li><small>03 &nbsp; / &nbsp; WATCH</small><h3>Start the clock</h3>Choose <b>60×</b> and press <b>Start</b>. Slow to <b>5×</b> during combat. Read the <b>Operations log</b> for the result. If the target survives, you can order another shot.</li>
 </ol>
+<details><summary>Hunt a carrier as the Soviet Northern Fleet</summary>
+<p>Try <b>Red Horizon</b> first. Launch a Ka-27PL scout from a destroyer and use <b>Set course</b> to search the amber area. It marks the last report at 06:00. The American group moves west. Its route and track numbers change on restart.</p>
+<p>Watch for T tracks. Keep radar or sonar contact until you identify the Nimitz class. Select the track and assign a destroyer or K-481. Your destroyers keep their course when you order an attack. Aircraft marked A are hostile strike flights.</p>
+<p>In <b>Polar Breakout</b>, sinking the carrier is only the first objective. Steer an operational destroyer into the green recovery area before 15:00. American escorts remain active.</p>
+</details>
+<details><summary>Command a larger fleet</summary>
+<p><b>Ocean Relay</b> and <b>Divided Sea</b> put you aboard Kirov with three destroyers, two submarines and six Ka-27PL scouts. The amber boxes are separate reports from 06:00. A close Tomcat interception forces a scout home. Keep Kirov afloat.</p>
+<p>In <b>Ocean Relay</b>, stop at least three of the four military transports. Nimitz is a threat but does not count toward that objective. In <b>Divided Sea</b>, sink Nimitz and bring Iowa below 35% hull. Watch the western exit.</p>
+<p>For <b>Northern Anchor</b>, select Iowa and plot a point inside the blue box. Keep her operational there for ten consecutive minutes. Use the Nimitz flight deck and Keflavík to protect both columns. Keep both capital ships afloat.</p>
+</details>
 <details><summary>Choose a difficulty</summary>
 <p><b>Low</b> gives you more time between attacks. <b>Medium</b> keeps the original balance. On <b>High</b>, reinforcements arrive earlier and enemy destroyers favour less protected targets. Each destroyer can try to intercept two missiles, with a 45-second gap between attempts. Try coordinating your attacks. Your objectives and equipment stay the same.</p>
 <p>To switch levels after opening a scenario, use <b>Briefing</b>, select <b>Difficulty on restart</b> and click <b>Restart mission</b>. This starts a new crossing.</p>
@@ -94,34 +111,57 @@ fieldset input[value=high]:checked+span{background:#ffc278;border-color:#ffc278}
 </div>
 </div>
 </details>
-<nav id="choices" aria-label="Choose an exercise"></nav>
-<footer>SIMULATED OPERATIONS · FICTIONAL DEPLOYMENTS<span>Offline · Keep all five HTML files together</span></footer></main>
+<div class="filters" role="group" aria-label="Show scenarios">
+<button data-show="all" aria-pressed="true">All 9</button>
+<button data-show="nato" aria-pressed="false">NATO · 5</button>
+<button data-show="soviet" aria-pressed="false">Soviet · 4</button>
+<button data-show="large" aria-pressed="false">Fleet exercises · 3</button>
+</div>
+<nav id="choices"  aria-label="Choose an exercise"></nav>
+<footer>SIMULATED OPERATIONS · FICTIONAL DEPLOYMENTS<span>Offline · Keep all ten HTML files together</span></footer></main>
 <script>
 const missions=[
  ['Echo Passage','Single convoy','Bring two of three merchants through Gate Echo. Two frigates, one submarine and aircraft support the crossing.','2 frigates · 3 merchants','M50 80H112V61H145V45H167V26H171V45H190V58H221V37H243V56H289V42H315V25H319V42H341V65H384V54H391V67H425L410 91H76Z'],
  ['Twin Passage','Split convoy','Protect both columns. Two ships must get through each gate. Losing a second merchant in either column ends the exercise.','4 frigates · 6 merchants','M36 54H90V34H142V23H161V47H211V39H240L224 63H48Z M218 86H266V65H320V50H338V77H388V66H436L419 95H231Z'],
  ['Northern Shield','Carrier escort','Bring USS Nimitz through the centre gate. Launch fighters, strike aircraft and submarine patrols to protect both merchant columns.','CVW-8 · 86 aircraft · 6 merchants','M25 68H455L437 81H395L374 97H74L49 81H30Z M157 68V43H173V32H197V45H216V68Z M181 32V12H185V32ZM167 23H203V26H167Z M268 67L250 53H260L282 60H314L322 67Z M344 67L326 53H336L358 60H390L398 67Z'],
  ['Iron Crossing','Battleship escort','Keep USS Iowa afloat, sink two destroyers and deliver two merchants per gate. Take command of the main guns and Harpoon battery.','9 main guns · 6 merchants','M22 78H374L455 69L437 92H60Z M135 78V62H200V50H230V31H258V78Z M152 62V31H169V62Z M187 58V30H200V58Z M239 35V11H243V35Z M211 20H266V24H211Z M78 78V62H112V78Z M83 69L39 59V55L83 65Z M279 78V55H310V67H328V60H360V78Z M307 62L356 48V52L307 66Z M358 67L408 54V58L358 71Z']
+,
+ ['Red Horizon','Soviet carrier hunt','Locate the westbound American battle group and sink USS Nimitz before she escapes. Send your Helix scouts out ahead of the destroyers.','2 destroyers · K-481 · 2 Helix','M24 78H387L457 64L439 88L416 96H46Z M70 78V66H107V78Z M122 78V64H147V55H169V39H182V55H212V42H237V78Z M174 44V14H178V44Z M153 21H196V26H153Z M256 78V42H275L282 78Z M292 78V54H334V78Z M356 78V61H386V78Z M378 66L427 57V60L378 70Z M283 35L389 23V27L283 40Z M329 30V45H347V30Z'],
+ ['Polar Breakout','Soviet strike & recovery','Break through a larger escort screen, sink Nimitz and bring at least one destroyer back to the western recovery area.','3 destroyers · K-481 · 3 Helix','M30 64L97 59L142 51H203L209 32H244L254 51H362Q451 52 452 69Q452 88 362 88H178L90 76L30 69Z M55 63L41 35H60L87 62Z M53 68L44 93H61L88 72Z M219 32V14H222V32Z M232 32V22H235V32Z'],
+ ['Ocean Relay','Soviet sealift interdiction','Find four US military transports under carrier cover. Sink three before two escape west. Keep Kirov afloat.','Kirov · 3 destroyers · 2 subs · 6 Helix','M25 79H390L454 70L429 98H46Z M44 79V38H96V79Z M38 36H103V44H38Z M55 38V18H59V38Z M108 78V28H124V78Z M150 78V26H159V78Z M157 26L246 56V60L157 34Z M272 78V26H281V78Z M280 26L370 56V60L280 34Z'],
+ ['Divided Sea','Soviet surface action','Two American groups are approaching. Sink Nimitz, reduce Iowa below 35% hull and keep Kirov afloat.','Kirov · 3 destroyers · 2 subs · 6 Helix','M21 77H338L457 66L428 98H40Z M103 77V60H138V45H167V65H206V47H226V30H263V61H298V77Z M151 49L157 14H164L168 49Z M133 16H183V23H133Z M240 44V9H245V44Z M224 17H265V24H224Z M68 78V66H95V78Z M312 78V71H370V78Z'],
+ ['Northern Anchor','NATO support station','Hold Iowa on station for ten minutes while Nimitz and two merchant columns cross the basin. Kirov is at sea.','12 surface ships · 94 aircraft · 1 sub','M17 57H245L226 78H45Z M77 57V37H91V24H110V46H130V57Z M93 27V10H96V27Z M76 16H113V19H76Z M211 80H412L463 74L444 97H226Z M266 80V63H300V44H317V68H336V80Z M318 65V29H321V65Z M352 80V65H377V80Z M370 70L422 59V62L370 74Z']
 ];
+const huntSettings={
+ low:'Narrow search area, lighter defences and fewer carrier strikes.',
+ medium:'Variable approach, escort missiles and repeated air attacks.',
+ high:'Faster transit, stronger missile defence and earlier air attacks.'
+};
 const settings={
  low:'Reinforcements arrive later. Enemy ships wait longer between shots.',
  medium:'Original balance. Expect steady pressure from ships and submarines.',
  high:'Earlier attacks. Destroyers fire more often and can intercept missiles.'
 };
 const choices=document.getElementById('choices');
-choices.innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<article>
+choices.innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<article class="${role.startsWith('Soviet')?'soviet':'nato'}${i>=6?' large':''}">
 <a href="${title}.html?difficulty=medium"><svg viewBox="0 0 480 114" aria-hidden="true"><path fill="#8faec0" d="${path}"/><path stroke="#5be1cb" d="M23 98H457"/></svg>
-<section><small>0${i+2} &nbsp; / &nbsp; ${role.toUpperCase()}</small><h2>${title}</h2><p>${goal}</p>
+<section><small>${String(i+2).padStart(2,'0')} &nbsp; / &nbsp; ${role.toUpperCase()}</small><h2>${title}</h2><p>${goal}</p>
 <div class="row"><span>${forces}</span><strong>Open ↗</strong></div></section></a>
 <fieldset aria-label="${title} difficulty"><legend>DIFFICULTY</legend>
 ${Object.keys(settings).map(key=>`<label><input type="radio" name="level${i}" value="${key}" ${key==='medium'?'checked':''}><span>${key[0].toUpperCase()+key.slice(1)}</span></label>`).join('')}
 </fieldset><p class="setting" aria-live="polite"></p></article>`).join('');
+const filters=document.querySelectorAll('[data-show]');
+for(const button of filters)button.onclick=()=>{
+ for(const b of filters)b.setAttribute('aria-pressed',String(b===button));
+ const mode=button.dataset.show;
+ for(const card of choices.children)card.hidden=mode!=='all'&&!card.classList.contains(mode)
+};
 function syncChoices(){
  for(const card of choices.children){
   const key=card.querySelector('input:checked').value;
   const link=card.querySelector('a');
   link.search='?difficulty='+key;
-  card.querySelector('.setting').textContent=settings[key]
+  card.querySelector('.setting').textContent=(card.classList.contains('soviet')?huntSettings:settings)[key]
  }
 }
 choices.addEventListener('change',syncChoices);

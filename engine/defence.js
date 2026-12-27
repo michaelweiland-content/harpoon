@@ -16,13 +16,13 @@ const torpedoThreat=s=>rounds.find(r=>!r.ours&&r.detected&&r.to===s&&!r.outcome)
 function warning(r){
  if(r.detected)return;
  const s=r.to;
- const listener=[...escorts(),assets[0],...buoys].find(v=>operational(v)&&v.sonar&&v.mode!=='Ready'&&dist(v,r)<sonarReach(v)&&clearPath(v,r));
+ const listener=[...escorts(),...assets.filter(v=>v.kind==='sub'),...buoys].find(v=>operational(v)&&v.sonar&&v.mode!=='Ready'&&dist(v,r)<sonarReach(v)&&clearPath(v,r));
  if(!listener)return;
  r.detected=true;
  log('TORPEDO',listener.name+' warns '+s.name+' · '+(r.wake?'wake homing':'acoustic threat'),red);
  tone(235,.7);setSpeed(1);
  if(s.autoEvade)evade(s);
- if(s.autoEvade&&s.escort&&!r.wake)toggleTow(s,true)
+ if(!hunt&&s.autoEvade&&s.escort&&!r.wake)toggleTow(s,true)
 }
 function toggleTow(s,value){
  if(s.capital||!operational(s)||!s.escort||s.towing===value)return;
@@ -75,7 +75,7 @@ function torpedoDefence(r){
   }
   if(!a.submerged&&!a.spent){
    a.spent=true;
-   log('CONTACT',a.id+' · defensive rocket salvo.',amber);
+   log('CONTACT',a.id+(hunt?' · torpedo countermeasures.':' · defensive rocket salvo.'),amber);
    if(random()<.18){resolve(r,'Miss');return true}
   }
  }
@@ -88,7 +88,7 @@ function defenceUI(s){
   $('evade').textContent=s.evading>t?'Resume orders':'Evade';
   $('autoEvade').textContent=s.autoEvade?'Auto evade on':'Auto evade off';
   $('autoEvade').classList.toggle('active',s.autoEvade);
-  $('tow').hidden=!s.escort||s.capital;
+  $('tow').hidden=hunt||!s.escort||s.capital;
   if(s.escort&&!s.capital)$('tow').textContent=(s.towing?'Recover ':'Stream ')+defences[s.id][0];
   $('tow').classList.toggle('active',!!s.towing);
   for(const b of box.querySelectorAll('button'))b.disabled=finished||!operational(s);
@@ -127,6 +127,7 @@ function airReport(a){
  }
 }
 function airFile(v){
+ if(hunt)return huntAirFile(v);
  $('fileTag').textContent=v.ref?'Recognition guide':'Air contact';
  $('fileName').textContent=v.ref?v.name:v.id+' · '+classText(v);
  $('subtitle').textContent=v.ref||v.classified?'Soviet Naval Aviation · Maritime reconnaissance':'Aircraft · type unresolved';

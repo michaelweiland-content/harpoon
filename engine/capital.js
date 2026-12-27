@@ -7,8 +7,8 @@ function profilePlate(path,caption){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 164"><rect width="560" height="164" fill="#102638"/><path stroke="#264658" d="M0 40H560M0 80H560M0 120H560M140 0V164M280 0V164M420 0V164"/><path fill="#a3bfce" d="'+path+'"/><text font-family="monospace" x="24" y="149" font-size="11" fill="#7ae2d1">'+caption+'</text></svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
 }
-if(flagshipId){
- const id=flagshipId,cv=carrier,name=cv?'USS Nimitz':'USS Iowa',ref=navyLinks[id];
+for(const id of station||duel?['CVN-68','BB-61']:hunt?['CVN-68']:flagshipId?[flagshipId]:[]){
+ const cv=id==='CVN-68',name=cv?'USS Nimitz':'USS Iowa',ref=navyLinks[id];
  hulls[id]=[id,name,cv?1975:1943];
  book[id]=cv?['Nimitz','Nuclear aircraft carrier',333,97000,30,'Angled flight deck and a starboard island.','Protect the flight deck. Select a squadron to manage individual flights.']:
  ['Iowa','Battleship',270.4,57500,33,'Three triple turrets, long bow and two funnels.','Recommissioned in 1984. Each main battery order fires a simulated salvo.'];

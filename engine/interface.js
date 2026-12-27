@@ -49,7 +49,7 @@ map.onpointerup=e=>{
  log('ORDERS',s.name+' to '+coord(p)+' · '+dist(s,p).toFixed(1)+' NM.');tone();cancel();return
  }
  const dx=e.offsetX-X(keflavik.x),dy=e.offsetY-Y(keflavik.y);
- if(Math.hypot(dx,dy)<12||dx>6&&dx<126&&dy>-26&&dy<0){basePanel();return}
+ if(!hunt&&(Math.hypot(dx,dy)<12||dx>6&&dx<126&&dy>-26&&dy<0)){basePanel();return}
  let obj=[...ships.filter(s=>s.alive),...tracks(),...assets.filter(deployed)].sort((a,b)=>pixelDist(symbolPoint(a),p)-pixelDist(symbolPoint(b),p))[0];
  if(obj&&pixelDist(symbolPoint(obj),p)*S<27){
  if(ships.includes(obj)||obj.kind)choose(obj);else{track(obj);inspect(obj)}
@@ -64,13 +64,15 @@ function draw(){
  if(carrier){
   line(X(gate.x),Y(447),X(gate.x),Y(477),amber,[3,3]);label(X(gate.x)+7,Y(462),'NIMITZ',amber)
  }
- for(const lane of laneStatus()){
+ if(station)supportChart(g,label);
+ if(hunt)huntChart(g,line,label);
+ else for(const lane of laneStatus()){
   const y=lane.y;
   line(X(239),Y(y),X(gate.x),Y(y),mint+'99',[7,5]);
   line(X(gate.x),Y(y-17),X(gate.x),Y(y+17),mint,[5,4]);
   label(X(gate.x)-31,Y(y+17)+16,twin?lane.name.toUpperCase()+' · '+lane.through+' THROUGH':'GATE ECHO',mint)
  }
- ring(X(keflavik.x),Y(keflavik.y),10,mint,'#102e43');label(X(keflavik.x)-5,Y(keflavik.y)+4,'✈',mint);label(X(keflavik.x)+9,Y(keflavik.y)-12,'KEFLAVÍK · VP-8',blue);
+ if(!hunt){ring(X(keflavik.x),Y(keflavik.y),10,mint,'#102e43');label(X(keflavik.x)-5,Y(keflavik.y)+4,'✈',mint);label(X(keflavik.x)+9,Y(keflavik.y)-12,'KEFLAVÍK · VP-8',blue)}
  for(const buoy of buoys){
  const x=X(buoy.x),y=Y(buoy.y);
  ring(x,y,4,'#dfbefc','#503463');ring(x,y,sonarReach(buoy)*S*1.54,'#d4a9fbc0',null,[2,5]);
@@ -131,7 +133,7 @@ const allUnits=()=>[...ships,...assets];
 function unitRef(s){
  if(!s.kind)return s;
  const ref=refs.find(v=>v.id===aircraftType(s));
- return seahawk(s)||s.squadron?{...ref,flight:s}:ref
+ return hunt||seahawk(s)||s.squadron?{...ref,flight:s}:ref
 }
 $('unitPicker').onchange=e=>{choose(allUnits()[+e.target.value]);e.target.blur()};
 $('shipInfo').onclick=$('profile').onclick=()=>inspect(unitRef(selected));
@@ -193,7 +195,7 @@ function targetMenu(){
  if(focus)picker.value=focus.id
 }
 function setSpeed(x){speed=x;document.querySelectorAll('[data-speed]').forEach(e=>e.classList.toggle('active',+e.dataset.speed===x))}
-function play(){if(finished||shot?.demo)return;unlock();run=!run;if(run&&!started){started=true;tone(440);tone(660,.25,.12);say('Convoy underway. Unidentified contact, northeast.')}ui()}
+function play(){if(finished||shot?.demo)return;unlock();run=!run;if(run&&!started){started=true;tone(440);tone(660,.25,.12);say(hunt?'Search underway.':'Convoy underway. Unidentified contact, northeast.')}ui()}
 $('play').onclick=play;document.querySelectorAll('[data-speed]').forEach(e=>e.onclick=()=>{setSpeed(+e.dataset.speed);ui()});
 $('course').onclick=()=>{const was=plot;cancel();plot=!was;ui()};
 $('follow').onclick=()=>{if(selected.kind){recall(selected);cancel();return}selected.goal=null;selected.manual=false;selected.requested=15;$('throttle').value=15;cancel();log('ORDERS',selected.name+' returning to formation.')};
@@ -259,7 +261,7 @@ function ui(){
   $('levelOrder').textContent=level.value+units;
   $('throttle').value=s.cruise
  }
- const data=patrol?[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],[sub?'Depth':'Altitude',Math.round(sub?s.depth:s.altitude)+units],[sub?'Propulsion':'Fuel',sub?'Nuclear':Math.round(s.fuel)+'%'],['Orders',s.target?.id||s.sortie||s.mode]]:[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],['Hull / fuel',Math.ceil(s.hp)+'% / '+Math.round(s.fuel)+'%'],...(s.escort?[[weaponName(s),stock(s)+' / '+loadout(s).max],[fit(s.id).guard+' guard',s.def+' / '+(s.id==='CVN-68'?8:s.id==='BB-61'?6:2)]]:[])];
+ const data=patrol?[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],[sub?'Depth':'Altitude',Math.round(sub?s.depth:s.altitude)+units],[sub?'Propulsion':'Fuel',sub?'Nuclear':Math.round(s.fuel)+'%'],['Orders',s.target?.id||s.sortie||s.mode]]:[['Course',course(s.heading)+' · '+s.speed.toFixed(1)+' kt'],['Hull / fuel',Math.ceil(s.hp)+'% / '+Math.round(s.fuel)+'%'],...(s.escort?[[weaponName(s),stock(s)+' / '+loadout(s).max],[fit(s.id).guard+' guard',s.def+' / '+(s.id==='CVN-68'?8:s.id==='C-05'?12:s.id==='BB-61'||hunt?6:2)]]:[])];
  $('stats').innerHTML=data.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
  $('fuelReadout').hidden=!airUnit(s);
  if(airUnit(s)){
@@ -271,7 +273,7 @@ function ui(){
  $('autoSpeed').disabled=$('throttle').disabled=finished;
  $('level').disabled=finished;$('mountRow').hidden=!armed;$('mount').disabled=finished||lockedFlight(s)||airUnit(s)&&(!flightFit(s).ammo||!flightFit(s).aswAmmo);
  if(armed){const key=(aircraftType(s)||s.id)+'-'+s.mount+'-'+s.ammo+'-'+s.reserve+'-'+s.aswAmmo+'-'+s.def;if($('mount').dataset.last!==key){$('mount').innerHTML=weaponOptions(s);$('mount').dataset.last=key}}
- 
+
  for(let id of ['course','follow','scan','sonar','defend','fire'])$(id).disabled=!s.escort||finished;
  $('repair').classList.toggle('amber',s.hp<100);
  for(let [id,k,name] of [['scan','radar','Radar'],['sonar','sonar','Sonar'],['defend','guard','Guard']]){
@@ -286,7 +288,7 @@ function ui(){
   if(sub&&s.depth>0)$('scan').textContent='Surface for radar';
   $('sonar').disabled=finished||s.kind==='helo'&&!seahawk(s)||buoyCarrier(s)&&(!s.buoys||!s.altitude||depth(s)<=0);
   if(jet(s)&&!buoyCarrier(s)){$('sonar').disabled=true;$('sonar').textContent='No sonar'}
-  if(s.kind==='helo')$('sonar').textContent='No sonar';
+  if(s.kind==='helo')$('sonar').textContent=hunt?'Radar patrol':'No sonar';
   if(s.airframe==='seaking'){
    $('sonar').disabled=finished||!deployed(s);
    $('sonar').textContent=s.sonar?dipping(s)?'Dipping · on':'Dip armed':'Dip sonar'
@@ -296,6 +298,7 @@ function ui(){
  $('course').classList.toggle('active',plot);$('measure').classList.toggle('active',!!measuring);$('weather').classList.toggle('active',overlay);
  $('tip').hidden=!(plot||assisting||measuring);$('tip').textContent=(plot?'Choose an open-water waypoint':assisting?'Assign '+assisting.name+' a patrol point':'Click two positions for distance, bearing and ETA')+' · Esc cancels';
  if(basePlot){$('tip').hidden=false;$('tip').textContent='Plot a patrol station for '+basePlot.name+' · Esc cancels'}
+ $('baseOps').hidden=$('baseRoster').hidden=hunt;
  $('baseRoster').textContent='✈ Keflavík · '+baseSummary(keflavik);
  $('trackLink').disabled=!a;
  $('trackLink').innerHTML=a?'<span class="tag '+(a.known?'danger':'amber')+'">◇ '+a.id+' · '+statusText(a)+'</span><b>'+classText(a)+'</b><span class="read">'+dist(s,a.fix).toFixed(1)+' NM · report ↗</span>':'<span class=tag>Watch · scanning</span><b>No current tracks</b>';
@@ -303,7 +306,7 @@ function ui(){
  const cancelTarget=s.target||(a?.orders.has(s)?a:null);
  const airborne=inFlight(s,a),busy=s.mode==='Returning'||s.mode==='Diverted',old=a&&(a.lost||t-a.last>720);
  const mismatch=armed&&a&&!compatible(s,a);
- const role=s.squadron&&loadout(s).type==='support'?'Support aircraft':s.airframe==='tomcat'||s.id==='CVN-68'?'Air targets only':['intruder','corsair'].includes(s.airframe)?'Surface targets only':['seaking','viking'].includes(s.airframe)?'ASW only':'';
+ const role=(s.squadron||hunt&&s.kind)&&loadout(s).type==='support'?'Support aircraft':s.airframe==='tomcat'||s.id==='CVN-68'?'Air targets only':['intruder','corsair'].includes(s.airframe)?'Surface targets only':['seaking','viking'].includes(s.airframe)?'ASW only':'';
  const block=!armed?'Select an armed unit':busy?'Returning':!a?'No contacts':airborne?'Weapon in flight':old?'Stale track':airUnit(s)&&!mismatch&&!canReachTrack(s,a)?'Insufficient fuel':mismatch?role|| (seahawk(s)?'ASW only':airUnit(s)&&!a.air&&!stock(s,1-s.mount)?onRamp(s)?'Change loadout':'Recall to rearm':a.air?'Select an air-defence escort':a.submerged?'Select ASW torpedo':'Select surface weapon'):!stock(s)?(airUnit(s)&&(s.kind==='helo'||!s.ammo&&!s.aswAmmo)?'Out of weapons':'Choose another weapon'):'';
  $('fire').disabled=finished||!!shot?.demo||(!cancelTarget&&!!block);
  $('fire').classList.toggle('primary',!$('fire').disabled&&!cancelTarget&&(patrol||!!canFire()));
@@ -324,12 +327,13 @@ function ui(){
  $('advice').textContent=s.hp<100?'Check Damage for fire and flooding.':'Speed overrides formation pace. Auto restores it. A queued order keeps its original weapon until cancelled.';
  if(patrol)$('advice').textContent=s.mode==='Loiter'?'On station awaiting orders. Recall to recover or assign a new patrol. Bingo fuel triggers automatic recovery.':s.mode==='Steering'?'Steering '+course(s.steer)+' true. Set course to replace this heading with a waypoint.':sub?'Surface to use radar. Sonar can listen while submerged.':plane?'Fly over water to drop a listening buoy. Each lasts one simulated hour.':'The Lynx uses Seaspray radar. Recall returns it to '+s.base.name+'.';
  if(jet(s))$('advice').textContent=s.airframe==='tomcat'?'Auto intercept engages confirmed air contacts within range. Recall to Nimitz.':s.airframe==='intruder'?'Use Harpoon on surface tracks. Recall to Nimitz.':'Drop buoys for sonar contact. Use Mk 46 on submarines. Recall to Nimitz.';
- $('demo').disabled=finished||!!shot||!!s.squadron&&loadout(s).type==='support';
+ $('demo').disabled=finished||!!shot||(s.squadron||hunt&&s.kind)&&loadout(s).type==='support';
  if(s.squadron&&!s.bingo){
   const tips={hawkeye:'Climb for wider coverage. Radar tracks air and surface contacts.',prowler:'Passive surveillance reports surface radar bearings in the log.',tanker:'Automatically refuels nearby CVW-8 fixed-wing aircraft below 65% fuel within 2 NM. Keeps a return reserve.',corsair:'Assign a surface track for a close Mk 82 bomb run.',seaking:'Enable Dip sonar. Hover over water at 100 ft or below to listen.'};
   if(tips[s.airframe])$('advice').textContent=tips[s.airframe]
  }
  if(seahawk(s)&&!s.bingo&&s.mode!=='Loiter')$('advice').textContent='Drop buoys over water. MAD gives low-altitude cues. ESM reports radar bearings in the log. Recall to '+s.base.name+'.';
+ if(hunt)huntStatus();
  if(!commandable(s)){
   $('fire').textContent=casualty(s)||'Unavailable';
   $('aim').textContent=s.hp<35?'Out of action for this exercise.':'Orders suspended until fire and flooding are contained.';
@@ -338,7 +342,7 @@ function ui(){
  $('turns').textContent=assets.filter(v=>v.service).map(v=>v.name+' · '+serviceText(v)).join('\n');
  if(flagshipId&&!overlay){
   const f=flagship();
-  const status=carrier?'Nimitz '+(f.x>=gate.x&&Math.abs(f.y-462)<15?'✓':dist(f,gate).toFixed(1)+' NM to gate'):'Iowa '+Math.ceil(f.hp)+'% · '+destroyedShips()+'/2 sunk';
+  const status=(station?'Iowa '+Math.floor(supportSeconds/60)+'/10 min · ':'')+(carrier?'Nimitz '+(f.x>=gate.x&&Math.abs(f.y-462)<15?'✓':dist(f,gate).toFixed(1)+' NM to gate'):'Iowa '+Math.ceil(f.hp)+'% · '+destroyedShips()+'/2 sunk');
   $('mission').querySelector('p').textContent+=' · '+status
  }
  allUnits().forEach((v,i)=>{let e=$('v'+i);if(!e){e=document.createElement('button');e.id='v'+i;e.onclick=()=>choose(allUnits()[i]);$('fleet').append(e)}
@@ -360,7 +364,7 @@ function patrolPanel(target=focus,keepMount=false,host=null,group=host?.group??-
  if(!keepMount)for(const s of assets)if(included(s)&&commandable(s)&&deployed(s))matchWeapon(s,target);
  const options=available.map(a=>'<option value="'+a.id+'" '+(target===a?'selected':'')+'>'+a.id+' · '+statusText(a)+' · '+classText(a)+'</option>').join('');
  modal(host?host.name+' · Flight deck':'Launch & patrol operations',`${filterWing?squadronSelect(group,!host,host||flagship()):''}<div class="row patrolTarget"><label for="patrolTarget">Target</label><select id="patrolTarget" ${options?'':'disabled'}>${options||'<option>No contacts</option>'}</select></div>
- <div class="stores">${(host?[host]:[...ships.filter(v=>v.magazine),keflavik]).map(magazineText).join('<br>')}</div>
+ <div class="stores">${(host?[host]:[...ships.filter(v=>v.magazine),...(hunt?[]:[keflavik])]).map(magazineText).join('<br>')}</div>
  <small>Open Loadout before launch. Recovery reloads the same fit. Close this panel and run the clock to continue. Spares exclude loads already reserved.</small>
  <p id="patrolHint">${assignments(target)||'Multiple units can attack one track. Each unit fires once on a fresh, confirmed hostile fix.'}</p>`+
  assets.map((s,i)=>{
@@ -368,7 +372,7 @@ function patrolPanel(target=focus,keepMount=false,host=null,group=host?.group??-
  if(!commandable(s))return '<div class="asset"><b>'+s.name+'</b> · <span class="amber">'+(casualty(s)||flightFuelText(s))+'</span></div>';
  const [low,high,minZ,,step]=patrolLimits[aircraftType(s)],sub=s.kind==='sub',unit=sub?'m':'ft';
  const action=loadout(s).type==='support'?'Support aircraft':jet(s)&&target&&!compatible(s,target)&&!s.target?'Wrong target type':seahawk(s)&&target&&!target.submerged&&!s.target?'ASW only':s.target?'Cancel '+s.target.id:inFlight(s,target)?'In flight':!stock(s)?airUnit(s)&&onRamp(s)?'Change loadout':'Empty':target&&compatible(s,target)&&!canReachTrack(s,target)?'Fuel limit':target&&!compatible(s,target)?airUnit(s)&&!stock(s,1-s.mount)?onRamp(s)?'Change loadout':'Recall to rearm':'Change weapon':target?(s.mode==='Ready'?'Launch & attack ':'Attack ')+target.id:'Attack';
- return `<div class="asset"><div class=row><button class=patrolPhoto id="photo${i}" title="View recognition file"><img alt="${s.name}" src="${photos[aircraftType(s)]}"></button><b>${s.name} · ${sub?'Submarine':shipBased(s)?s.base.name:'VP-8 · Keflavík'}</b><small class=mint>${s.mode} ${s.target?.id||''} · ${sub?'S48 · Nuclear':Math.round(s.fuel)+'% fuel'}</small></div>
+ return `<div class="asset"><div class=row><button class=patrolPhoto id="photo${i}" title="View recognition file"><img alt="${s.name}" src="${photos[aircraftType(s)]}"></button><b>${s.name} · ${sub?'Submarine':shipBased(s)?s.base.name:'VP-8 · Keflavík'}</b><small class=mint>${s.mode} ${s.target?.id||''} · ${sub?(hunt?'Victor I · Nuclear':'S48 · Nuclear'):Math.round(s.fuel)+'% fuel'}</small></div>
  ${sub?'':fitPanel(s)}
  <div class="motion">
  <label>Speed <output id="speedValue${i}">${s.cruise} kt</output><input aria-label="${s.name} speed" type=range id="speed${i}" min="${low}" max="${high}" value="${s.cruise}"></label>
@@ -432,7 +436,7 @@ function patrolPanel(target=focus,keepMount=false,host=null,group=host?.group??-
  $('back'+i).onclick=()=>{recall(s);reopen(target)};
  if(s.bingo)for(const key of ['speed','level','defaults','send'])$(key+i).disabled=true;
  if(s.mode==='Ready'&&s.kind==='plane'&&flightMargin(s,screenPoint(s),s.cruise||s.normal)<=0)$('launchNow'+i).disabled=true;
- 
+
  });
 
 }
@@ -469,7 +473,7 @@ function oceanPanel(){
 }
 $('ocean').onclick=oceanPanel;
 const info=`<p>14 October 1986 · Iceland Basin · Fictional NATO convoy. HMS Conqueror (S48) is attached to the convoy screen. Open Keflavík to prepare two P-3Cs for patrol or strike. Open Loadout in Launch / Patrols or Keflavík to choose weapons before launch. Changes take time after Start. Aircraft stay off the chart until launched. The contact report lets you assign two units together and cancel each queued order separately. Select HMS Broadsword and click Launch Lynx HAS.2 to take command of its helicopter. Each American frigate is assigned one exercise SH-60B with Mk 46 torpedoes and sonobuoys. Deck orders let you choose a loadout or launch to a point. VP-8 flies from Keflavík. Only that squadron deployment is verified here. Other assignments are exercise assumptions. See each unit’s October record in the guide. Bring at least two merchants to Gate Echo within nine simulated hours. Escorts follow automatically. The crossing takes roughly six hours, or two minutes at 180× before alerts.</p><p><b>Start here.</b> Click Attack C-01, then Start. Orders wait for a fresh hostile track in range. A hit may only damage the ship. Guard and air attacks share each frigate’s two simulated air-defence shots. Click a contact for the nearest eligible units. Launch &amp; attack sends a standby aircraft. A detected torpedo slows time to 1×. Select the warning to take command. Auto evade turns the threatened ship for three simulated minutes. Towed decoys are for acoustic threats only. Shot counts are game allowances. Select a patrol photograph for its equipment record. Select a damaged merchant and open Damage to prioritise repairs.</p><p><b>Search.</b> Green shows nominal radar cover, violet direct listening, amber attack range and blue defence. Sonar and radar together suggest a class. Open Ocean for distant acoustic bands. In Patrols, choose a contact and press Attack beside HMS Conqueror, Lynx or Orion. The unit moves to investigate, fires once after hostile identification and loiters for new orders if airborne. Empty aircraft remain on station. Recall brings them home. Bingo fuel automatically overrides orders, allowing for flight home, approach and a simulated 15-minute Lynx or 30-minute Orion reserve. Recall cancels a pending attack. Stores are limited for the mission. Weather shows a simulated moving front and possible distant sonar bands in violet.</p><p><b>Submarines.</b> Listen for S tracks. Choose one in Track to select an ASW weapon. Continuous sonar reports can confirm hostility. Escorts must close under your orders. The Lynx must load its torpedoes before launch and relies on shared fixes or exposed masts. Orion can drop buoys or fly low for magnetic cues. Guard only intercepts missiles.</p><p><b>Navigation.</b> Drag or scroll the chart. ⊙ shows the region. ⌖ returns home. Speed overrides formation pace for any ship. Auto restores normal pace. Select any unit from the command menu, roster or chart. Use Deploy or Set course and click the sea. Set speed, depth or altitude, sensors and weapon directly. Locate centres the unit. Use Recall to return. A queued attack keeps its weapon until cancelled. Space pauses, A attacks and Esc cancels. New contacts slow fast time to 60×.</p><small>Fictional exercise · Historical reference ships · Abstract sensors, ranges and combat · Natural Earth, NOAA ETOPO1 and WOA23 · Kokoro voices · Three.js</small>`;
-$('help').onclick=()=>{$('levelChoice').value=difficulty;if(shot?.demo)closeShot();if(!finished){resume=run;run=false;ui();$('details').innerHTML=info;$('title').textContent='Echo Passage'}$('brief').showModal()};
+$('help').onclick=()=>{$('levelChoice').value=difficulty;if(shot?.demo)closeShot();if(!finished){resume=run;run=false;ui();$('details').innerHTML=fleetExercise?fleetBrief():hunt?huntBrief:info;$('title').textContent='Echo Passage'}$('brief').showModal()};
 $('brief').onclose=()=>{if(!finished&&!document.hidden)run=resume;ui()};
 $('closeBrief').onclick=()=>$('brief').close();
 $('restart').onclick=()=>{
@@ -486,7 +490,7 @@ function end(){
  closeShot(true);finished=true;$('demo').disabled=true;resume=run=false;
  const result=missionResult(),n=laneStatus().map(g=>g.name+' '+g.through+'/3').join(' · ');
  ui();$('levelChoice').value=difficulty;$('title').textContent=result+' · '+challenge.name;
- $('details').innerHTML='<p>'+n+' through · '+(flagshipId?flagship().name+' '+Math.ceil(flagship().hp)+'% · '+destroyedShips()+' destroyers sunk · ':'')+merchants().length+' afloat · '+stamp()+' UTC</p><small>Opposing units · Exercise reveal</small><p>'+targets.filter(v=>v.start<=t).map(v=>v.id+' · '+hulls[v.helix?'helix':v.air?'A-01':v.id][1]+' · '+(v.departed?'Departed':!v.alive?v.air?'Destroyed':'Sunk':v.hp<100?'Damaged':'Intact')).join('<br>')+'</p><p>Open the operations log after closing this report, or restart to play again.</p>';say(result);$('brief').showModal()
+ $('details').innerHTML=hunt?huntReport():'<p>'+(station?'Iowa '+Math.ceil(iowaShip().hp)+'% · station '+Math.floor(supportSeconds/60)+'/10 min · ':'')+n+' through · '+(flagshipId?flagship().name+' '+Math.ceil(flagship().hp)+'% · '+destroyedShips()+' destroyers sunk · ':'')+merchants().length+' afloat · '+stamp()+' UTC</p><small>Opposing units · Exercise reveal</small><p>'+targets.filter(v=>v.start<=t).map(v=>v.id+' · '+hulls[v.helix?'helix':v.air?'A-01':v.id][1]+' · '+(v.departed?'Departed':!v.alive?v.air?'Destroyed':'Sunk':v.hp<100?'Damaged':'Intact')).join('<br>')+'</p><p>Open the operations log after closing this report, or restart to play again.</p>';say(result);$('brief').showModal()
 }
 document.onkeydown=e=>{if(document.querySelector('dialog[open]')||e.target.tagName==='SELECT')return;if(shot&&e.key==='Escape'){closeShot();return}if(shot?.demo)return;if(e.code==='KeyA'&&!e.repeat)$('fire').click();if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}if(e.key==='Escape')cancel()};
 document.onvisibilitychange=()=>{if(document.hidden&&run)play()};

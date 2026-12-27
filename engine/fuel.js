@@ -8,7 +8,7 @@ const jet=s=>s.kind==='plane'&&!!s.airframe;
 const storesFor=(s,home)=>s.airframe==='tomcat'?home.sparrows:s.airframe==='corsair'?home.bombs:home.magazine;
 const aswSlot=s=>mounts(s).findIndex(m=>m.type==='asw');
 const airUnit=s=>s.kind==='plane'||s.kind==='helo';
-const recoverySite=s=>shipBased(s)&&!deckOpen(s)?keflavik:s.base;
+const recoverySite=s=>shipBased(s)&&!deckOpen(s)?(hunt?ships.find(operational)||s.base:keflavik):s.base;
 const reserveMin=s=>s.kind==='helo'?15:30;
 const approachMin=s=>s.kind==='helo'?3:6;
 const remainingMin=s=>s.fuel*.6*s.endurance;
@@ -49,7 +49,7 @@ function flightFuelText(s){
  if(!s.alive)return 'Flight lost';
  if(s.service)return serviceText(s);
  if(s.pending)return s.pending.name+' · awaiting launch';
- if(s.mode==='Diverted')return 'Diverted to Keflavík · unavailable';
+ if(s.mode==='Diverted')return hunt?'Diverted · unavailable':'Diverted to Keflavík · unavailable';
  if(shipBased(s)&&s.mode==='Ready'&&!deckOpen(s))return 'Flight deck closed';
  const b=recoveryBudget(s),back=s.mode==='Returning';
  const left=Math.max(0,Math.floor(b.margin/burnRate(s,s.speed,s.altitude)));
@@ -101,14 +101,14 @@ function useFlightFuel(s,dt){
 }
 function recover(s,home){
  const landed=Math.max(0,remainingMin(s)-approachMin(s));
- const diverted=shipBased(s)&&home!==s.base;
+ const diverted=shipBased(s)&&(home!==s.base||hunt&&!deckOpen(s));
  s.sortie=null;s.mode=diverted?'Diverted':'Servicing';s.loiter=s.warned=s.bingo=false;
  s.goal={x:home.x,y:home.y};s.speed=0;s.altitude=0;s.fuel=landed/(.6*s.endurance);
  s.plan=s.draft=null;s.cruise=s.normal;s.steer=null;
  Object.assign(s,{x:home.x,y:home.y});
  if(!diverted)startService(s,home);
  log('PATROL',s.name+' recovered at '+home.name+' · '+Math.floor(landed)+' cruise min left · '+flightFuelText(s),landed<reserveMin(s)?amber:mint);
- if(selected===s)choose(ships.includes(home)?home:ships.find(operational)||ships.find(v=>v.alive))
+ if(selected===s)choose(ships.includes(home)&&home.alive?home:ships.find(operational)||ships.find(v=>v.alive))
 }
 
 // Scenario allocations are additional to loads issued before the exercise.
@@ -130,6 +130,7 @@ function resetStores(){
  }
 }
 function magazineText(home){
+ if(hunt)return home.name+' · Ka-27PL radar scout · no weapons assigned';
  if(home!==keflavik&&!home.alive)return home.name+' · magazine lost';
  const m=home.magazine;
  const missile=home.sparrows?home.sparrows.ammo+' Sparrow · '+home.bombs.ammo+' Mk 82 · '+m.ammo+' Harpoon · ':home===keflavik?m.ammo+' Harpoon · ':home.id==='F88'?m.ammo+' Sea Skua · ':'';

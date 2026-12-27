@@ -27,11 +27,14 @@ const difficultyProfiles={
 const requestedLevel=typeof location==='undefined'?null:new URLSearchParams(location.search).get('difficulty');
 let difficulty=Object.hasOwn(difficultyProfiles,requestedLevel)?requestedLevel:'medium';
 let challenge=difficultyProfiles[difficulty];
-const carrier=scenario==='carrier',battle=scenario==='battle',twin=scenario!=='echo';
+const sealift=scenario==='sealift',duel=scenario==='duel',station=scenario==='station';
+const largeHunt=sealift||duel,fleetExercise=largeHunt||station;
+const breakout=scenario==='breakout',hunt=largeHunt||breakout||scenario==='hunt';
+const carrier=station||scenario==='carrier',battle=scenario==='battle',twin=scenario!=='echo';
 const flagshipId=carrier?'CVN-68':battle?'BB-61':null;
 const flagship=()=>ships.find(v=>v.id===flagshipId);
 const destroyedShips=()=>targets.filter(v=>v.deck&&!v.alive).length;
-const capitalObjective=()=>carrier?'Nimitz to centre gate · 2 merchants per lane':battle?'Keep Iowa afloat · 2 kills · 2 per lane':'';
+const capitalObjective=()=>station?'Iowa on station 10 min · Nimitz through centre · 2 per lane':carrier?'Nimitz to centre gate · 2 merchants per lane':battle?'Keep Iowa afloat · 2 kills · 2 per lane':'';
 
 const lanes=twin?[{name:'North',y:434},{name:'South',y:490}]:[{name:'Echo',y:462}];
 function laneStatus(){
@@ -41,10 +44,13 @@ function laneStatus(){
  })
 }
 function missionResult(){
+ if(largeHunt)return fleetHuntResult();
+ if(hunt)return huntResult();
+ if(station&&!iowaShip().alive)return 'Iowa lost';
  const groups=laneStatus();
  if(flagshipId&&!flagship().alive)return carrier?'Carrier lost':'Battleship lost';
  const task=carrier?flagship().x>=gate.x&&Math.abs(flagship().y-462)<15:battle?destroyedShips()>=2:true;
- if(task&&groups.every(g=>g.through>=2))return 'Passage secured';
+ if(task&&(!station||supportSeconds===600)&&groups.every(g=>g.through>=2))return 'Passage secured';
  if(groups.some(g=>g.alive<2))return 'Convoy lost';
  return t>=32400?'Time expired':''
 }
@@ -105,7 +111,7 @@ function radarReach(s,a){
  const height=s.kind==='sub'?5:s.kind&&s.kind!=='sub'?s.altitude*.3048:s.id==='F88'?26:30;
  const target=a?.id==='C-03'?35:a&&ships.includes(a)&&!a.escort?15:24;
  const horizon=2.23*(Math.sqrt(height)+Math.sqrt(target));
- return Math.min(horizon,s.airframe==='hawkeye'?78:s.kind==='plane'?52:seahawk(s)?32:s.kind==='helo'?24:27)*(1-.22*weatherAt(s).rain)
+ return Math.min(horizon,s.airframe==='hawkeye'?78:s.kind==='plane'?52:seahawk(s)?32:s.kind==='helo'?(hunt?40:24):27)*(1-.22*weatherAt(s).rain)
 }
 // Historical weapon families with independent, deliberately abstract mission budgets.
 const weaponSystems={
@@ -175,6 +181,7 @@ function reports(a,k){
 }
 function source(a,k){return reports(a,k).map(s=>s.name).join(' + ')}
 function observe(a){
+ if(hunt&&a.departed)return;
  if(a.air)return airReport(a);
  if(!a.submerged)passiveCue(a);
  visualReport(a);
@@ -194,6 +201,9 @@ function observe(a){
  a.channel=zone;a.listen++;
  if(a.listen>=2){if(!a.sonarSource)log('SONAR',a.id+' · '+zone+' · '+book[a.id][6],blue);
  a.sonarSource=p.map(v=>v.name).join(', ');a.sonarTime=stamp()}
+ }
+ if(hunt&&!a.classified&&(a.sweeps>=4||a.listen>=6)){
+  a.classified=a.known=true;log('MATCH',a.id+' · '+book[a.id][0]+' class identified.',amber);alertSpeed()
  }
  if(!a.classified&&a.sonarSource&&a.radarSource){a.classified=true;log('MATCH',a.id+' · probable '+book[a.id][0]+' class.',mint)}
 }
@@ -229,10 +239,12 @@ function standDown(s){
 function reset(){
  silence();pendingEnd=false;carry=0;t=0;nextScan=10;seed=8624;lastEvent=0;started=run=plot=finished=false;rounds=[];measuring=assisting=null;closeShot(true);
  formation={x:260,y:462};
+ if(hunt)return startHunt();
  const screen=twin?[
   ['HMS Broadsword','F88',18,-40],['USS Underwood','FFG-36',3,-15],
   ['USS Halyburton','FFG-40',18,16],['USS Doyle','FFG-39',3,41]
  ]:[['HMS Broadsword','F88',14,-9],['USS Underwood','FFG-36',9,11]];
+ if(station){supportSeconds=0;screen.push(['USS Iowa','BB-61',17,20])}
  if(flagshipId)screen.push([carrier?'USS Nimitz':'USS Iowa',flagshipId,carrier?-6:22,0]);
  const convoy=lanes.flatMap((lane,j)=>[[0,0],[-9,-7],[-9,7]].map(([dx,dy],k)=>{
   const id='0'+(1+j*3+k);
@@ -240,11 +252,12 @@ function reset(){
  }));
  ships=[...screen,...convoy].map(([name,id,dx,dy,lane],i)=>{
   const escort=i<screen.length;
-  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId,radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,ammo:4,def:2,requested:15,manual:false}
+  return {...unit(name,260+dx,462+dy,90,15),id,dx,dy,lane,escort,type:book[id][1],capital:id===flagshipId||id==='BB-61',radar:i===0||twin&&i===2||id===flagshipId,sonar:escort&&id!==flagshipId,guard:escort,ammo:4,def:2,requested:15,manual:false}
  });
  // C-03 (Slava) was in the Mediterranean. Keep the archive ID reserved.
  buoys=[];
  targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:twin?4:2,reload:0}));
+ if(station)targets.push({...unit('C-05',410,464,270,17),id:'C-05',start:6800,index:3,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:20,reload:0});
  for(const host of targets){host.intercepts=challenge.intercepts||0;host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
  seedBoats();
  targets.push({...unit('A-01',310,388,180,305),id:'A-01',air:true,start:1900,last:-9999,sweeps:0,known:false});
@@ -267,6 +280,7 @@ function reset(){
  if(carrier)embarkWing(flagship());
  for(const v of [...escorts(),...assets]){v.mount=0;const systems=mounts(v);v.reserve=0;for(const m of systems)v[m.store]=m.max}
  for(const v of assets.filter(buoyCarrier)){v.buoys=flightFit(v).buoys;if(aircraftType(v)==='plane')v.base=keflavik}
+ if(station)iowaShip().def=6;
  if(battle)flagship().def=6;
  resetStores();assets[0].mode='Formation';
  assets.forEach((v,i)=>{v.level=defaultLevel(v);v.altitude=0;v.normal=v.cruise});
@@ -324,7 +338,7 @@ function patrol(s,dt){
   damage(s,dt);if(!operational(s)||evasiveMove(s,dt))return;
   if(s.mode==='Formation'){
    changeLevel(s,dt);if(s.depth>0)s.radar=false;
-   s.goal={x:formation.x+33,y:formation.y+14};advance(s,s.goal,s.cruise,dt);return
+   s.goal={x:formation.x+33,y:formation.y+(s.screenY??14)};advance(s,s.goal,s.cruise,dt);return
   }
  }
  changeLevel(s,dt);
@@ -379,6 +393,7 @@ function sink(s){
   flight.alive=false;flight.mode='Lost';flight.service=null;
   log('LOSS',flight.name+' lost aboard '+s.name+'.',red)
  }
+ if(hunt&&s===quarry&&breakout){log('ORDERS','Carrier sunk. Plot a destroyer into the green recovery box.',mint);alertSpeed()}
  if(ships.includes(s)&&!s.escort)say('Merchant vessel lost.');
  if(assisting&&!assisting.alive)assisting=null;
  replaceSelection()
@@ -403,10 +418,11 @@ function launch(s,a){
  film(r)
 }
 function opponent(a,dt){
+ if(hunt)return huntOpponent(a,dt);
  if(a.helix)return helixPatrol(a,dt);
  if(a.air)return airPass(a,dt);
  if(a.submerged)return boatPatrol(a,dt);
- const m=merchants();if(flagshipId&&flagship().alive)m.push(flagship());if(!m.length)return;
+ const m=merchants();if(flagshipId&&flagship().alive)m.push(flagship());if(station&&iowaShip().alive)m.push(iowaShip());if(!m.length)return;
  if(t>=a.nextDecision||!a.prey?.alive){
  a.nextDecision=t+challenge.decision;
  const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&s.def&&dist(s,v)<10).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
@@ -432,7 +448,7 @@ function resolve(r,result){
  r.outcome=result;
  if(result==='Hit'){
  const s=r.to,loss=({gun:19,asw:90}[r.weapon?.type]??(r.ours?54:48))+random()*24;
- s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'?.42:s.id==='CVN-68'?.6:r.from?.id==='BB-61'&&r.weapon.type==='gun'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
+ s.hp=Math.max(0,s.hp-loss*(s.id==='BB-61'||s.model==='BB-61'?.42:s.id==='C-05'?.55:s.model==='CVN-68'?.45:s.id==='CVN-68'?.6:r.from?.id==='BB-61'&&r.weapon.type==='gun'?2:1));s.fire=s.submerged||s.kind==='sub'&&s.depth>0?0:14+random()*22;s.water=18+random()*20;s.damageTime=0;s.offline=s.escort?'radar':'';s.nextDecision=t;
  if(!s.hp||s.air){sink(s);r.outcome=s.air?'Destroyed':'Sunk';if(r.ours)say('Target destroyed.')}
  else{if(!r.ours)standDown(s);log('DAMAGE',s.name+(s.submerged||s.kind==='sub'&&s.depth>0?' hit · underwater damage.':' hit · fire and flooding reported.'),amber);if(!r.ours)alertSpeed()}
  }else log('COMBAT',r.to.name+' · '+result,blue);
@@ -450,6 +466,7 @@ function tick(dt){
  if(!s.goal&&!s.manual&&s.x>g.x){s.speed=Math.max(0,s.speed-.06*dt);Object.assign(s,project(s,s.heading,s.speed*dt/3600));continue}
  advance(s,g,s.goal||s.manual?s.requested:Math.min(book[s.id][4],15+Math.max(0,dist(s,g)-1.8)*1.5),dt);
  }
+ if(station)supportTick(dt);
  for(const s of assets)if(s.alive)patrol(s,dt);
  for(const host of ships)if(host.launchQueue?.length)deckQueue(host);
  for(const a of active()){
@@ -480,7 +497,8 @@ function tick(dt){
   continue
  }
  // On High, a destroyer can engage one incoming missile at a time.
- if(r.ours&&r.weapon.type==='missile'&&r.to.intercepts&&!r.checked&&dist(r,r.to)<5){
+ if(hunt&&huntGuard(r))continue;
+ if(!hunt&&r.ours&&r.weapon.type==='missile'&&r.to.intercepts&&!r.checked&&dist(r,r.to)<5){
   r.checked=true;
   const defender=r.to;
   if(operational(defender)&&t>=(defender.guardReady||0)){
@@ -488,7 +506,7 @@ function tick(dt){
    if(random()<.8){resolve(r,'Intercepted');continue}
   }
  }
- if(!r.ours){
+ if(!r.ours&&r.weapon.type!=='gun'){
  const s=escorts().find(s=>operational(s)&&s.guard&&s.def&&dist(s,r)<(s.id==='BB-61'?1.5:9));
  if(s&&!r.checked){r.checked=true;s.def--;if(random()<.82){resolve(r,'Intercepted');log('GUARD',s.name+' · '+fit(s.id).guard+' intercepted the threat.',mint);say('Missile intercepted.');continue}}
  }
@@ -499,7 +517,7 @@ function tick(dt){
   else if(r.age*45.5/3600>=r.weapon.radius)resolve(r,'Miss');
   continue
  }
- const step=dt*(r.weapon?.type==='sam'?1080:r.weapon?.type==='gun'?960:r.ours?510:460)/3600*Math.min(1,r.age/7);
+ const step=dt*(r.weapon?.name==='SS-N-19 Granit'?950:r.weapon?.type==='sam'?1080:r.weapon?.type==='gun'?960:r.ours?510:460)/3600*Math.min(1,r.age/7);
  const expired=r.age>380;
  if(dist(r,r.to)<=step||expired)resolve(r,expired||random()<(r.ours?.12:.09)?'Miss':'Hit');
  else Object.assign(r,project(r,bearing(r,r.to),step))
@@ -507,6 +525,9 @@ function tick(dt){
  rounds=rounds.filter(r=>!r.outcome);
  if(!tracks().includes(focus)||focus?.lost&&tracks().some(a=>!a.lost))focus=tracks().find(a=>!a.lost)||tracks()[0];
  if(missionResult()){
- if(run&&shot?.r.incoming)pendingEnd=true;else end()
+ if(run&&shot&&(shot.r.incoming||hunt&&!sealift&&shot.r.to===quarry&&shot.r.outcome)){
+  if(hunt)queue=queue.filter(r=>r.outcome);
+  pendingEnd=true
+ }else end()
  }
 }
