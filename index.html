@@ -6,10 +6,10 @@ main{max-width:1060px;margin:auto;padding:6vh 28px}header,footer,.row{display:fl
 header,footer{color:#9fb7c9;font:12px Menlo,monospace;letter-spacing:1px;border-bottom:1px solid #304554;padding:16px 0}
 header b,small{color:#68ebcd}h1{font-size:clamp(28px,5vw,50px);letter-spacing:-.04em;margin:36px 0 0}
 p{color:#b7ccdb;margin:7px 0 24px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
-a{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid #315166;border-radius:12px;background:#0e2535;overflow:hidden}
-a:hover,a:focus-visible{border-color:#66efcd;background:#143446}
+article{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid #315166;border-radius:12px;background:#0e2535;overflow:hidden}
+article:has(a:hover),article:has(a:focus-visible){border-color:#66efcd;background:#143446}
 svg{background-color:#0c2030;background-image:linear-gradient(#30506555 1px,transparent 1px),linear-gradient(90deg,#30506555 1px,transparent 1px);background-size:26px 26px;width:100%;height:114px}
-section{padding:20px;display:flex;flex-direction:column;flex:1}
+section{padding:20px 20px 0;display:flex;flex-direction:column;flex:1}
 small,.row{font:12px Menlo,monospace;letter-spacing:.5px}h2{margin:7px 0 0;font-size:25px}
 .row{margin-top:auto;color:#9fc1d8}.row strong{color:#79f1d0}footer{border-top:1px solid #304554;border-bottom:0;margin-top:30px}
 .guide{margin:0 0 22px;border:1px solid #39746f;border-radius:12px;background:#0c2531;color:#c3d6e2}
@@ -33,20 +33,37 @@ summary:focus-visible{outline:2px solid #79f1d0;outline-offset:-3px}
 .keys{display:flex;flex-wrap:wrap;gap:12px 22px;border-top:1px solid #315166;padding-top:16px;font-size:14px}
 kbd{display:inline-block;border:1px solid #527184;border-radius:4px;padding:2px 6px;margin-right:4px;font:13px Menlo,monospace;color:#fff;background:#071722}
 @media(max-width:600px){main{padding:20px 14px}.guide>summary span{display:none}.guideBody{padding:0 14px 14px}}
+article>a{display:flex;flex:1;flex-direction:column;color:inherit;text-decoration:none}
+article>a:focus-visible{outline:2px solid #79f1d0;outline-offset:-3px}
+article .row strong{font-size:13px}
+fieldset{margin:18px 20px 8px;min-width:0;padding:0;border:0;display:flex;gap:4px}
+legend{padding:0 0 8px;color:#b7ccdb;font:12px Menlo,monospace;letter-spacing:1px}
+fieldset label{flex:1;position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:block;padding:9px 0;border:1px solid #365364;border-radius:6px;text-align:center;font-weight:600;font-size:14px;color:#c2d6e4;background:#0a1e2c}
+fieldset span:hover{border-color:#79f1d0}
+fieldset input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+fieldset input:checked+span{background:#79f1d0;border-color:#79f1d0;color:#06222a}
+fieldset input[value=high]:checked+span{background:#ffc278;border-color:#ffc278}
+.setting{margin:0 20px 18px;font-size:14px;line-height:1.4;color:#c4d9e6}
 </style>
 <main><header><b>◈ NORTH ATLANTIC COMMAND</b><span>ICELAND BASIN &nbsp; / &nbsp; 14 OCT 1986</span></header>
 <h1>Choose your command</h1>
-<p>Four independent exercises. Start at 06:00 UTC and complete your orders by 15:00.</p>
+<p>Choose a difficulty for each exercise, then open the mission. You have from 06:00 to 15:00 UTC to complete your orders.</p>
 <details class="guide">
 <summary>How to play <span>First mission, controls and flight operations</span></summary>
 <div class="guideBody">
 <h3>First command · Echo Passage</h3>
-<p>Start with the first card below. Two of your three merchant ships must reach Gate Echo by 15:00 UTC. They steer themselves. Your job is to keep the route clear.</p>
+<p>Choose <b>Low</b> on the first card below for a gentler start. Two of your three merchant ships must reach Gate Echo by 15:00 UTC. They steer themselves. Your job is to keep the route clear.</p>
 <ol>
 <li><small>01 &nbsp; / &nbsp; PLAN</small><h3>Take command</h3>The game opens paused. Select <b>HMS Broadsword</b> on the chart or in the task force list. Use <b>Locate</b> to centre the chart on her.</li>
 <li><small>02 &nbsp; / &nbsp; ORDER</small><h3>Queue your first shot</h3>Choose <b>C-01</b> under <b>Track</b>. Check that <b>Exocet</b> is selected under <b>Weapon</b>, then click <b>Attack C-01</b> once. The order waits for a fresh hostile fix in range.</li>
 <li><small>03 &nbsp; / &nbsp; WATCH</small><h3>Start the clock</h3>Choose <b>60×</b> and press <b>Start</b>. Slow to <b>5×</b> during combat. Read the <b>Operations log</b> for the result. If the target survives, you can order another shot.</li>
 </ol>
+<details><summary>Choose a difficulty</summary>
+<p><b>Low</b> gives you more time between attacks. <b>Medium</b> keeps the original balance. On <b>High</b>, reinforcements arrive earlier and enemy destroyers favour less protected targets. Each destroyer can try to intercept two missiles, with a 45-second gap between attempts. Try coordinating your attacks. Your objectives and equipment stay the same.</p>
+<p>To switch levels after opening a scenario, use <b>Briefing</b>, select <b>Difficulty on restart</b> and click <b>Restart mission</b>. This starts a new crossing.</p>
+</details>
 <details><summary>Read the chart and move your units</summary>
 <p>Squares mark friendly ships. Click a diamond to inspect a contact. Its report shows the latest identification, observation time and position uncertainty. Use <b>Unit details</b> for your own equipment and <b>Recognition guide</b> to compare classes.</p>
 <p>Drag to pan and scroll to zoom. Use <b>Measure</b> and click two points for distance, bearing and travel time. Green rings show radar coverage, violet shows sonar, amber shows weapon range and blue shows automatic defence.</p>
@@ -86,5 +103,28 @@ const missions=[
  ['Northern Shield','Carrier escort','Bring USS Nimitz through the centre gate. Launch fighters, strike aircraft and submarine patrols to protect both merchant columns.','CVW-8 · 86 aircraft · 6 merchants','M25 68H455L437 81H395L374 97H74L49 81H30Z M157 68V43H173V32H197V45H216V68Z M181 32V12H185V32ZM167 23H203V26H167Z M268 67L250 53H260L282 60H314L322 67Z M344 67L326 53H336L358 60H390L398 67Z'],
  ['Iron Crossing','Battleship escort','Keep USS Iowa afloat, sink two destroyers and deliver two merchants per gate. Take command of the main guns and Harpoon battery.','9 main guns · 6 merchants','M22 78H374L455 69L437 92H60Z M135 78V62H200V50H230V31H258V78Z M152 62V31H169V62Z M187 58V30H200V58Z M239 35V11H243V35Z M211 20H266V24H211Z M78 78V62H112V78Z M83 69L39 59V55L83 65Z M279 78V55H310V67H328V60H360V78Z M307 62L356 48V52L307 66Z M358 67L408 54V58L358 71Z']
 ];
-document.getElementById('choices').innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<a href="${title}.html"><svg viewBox="0 0 480 114" aria-hidden="true"><path fill="#8faec0" d="${path}"/><path stroke="#5be1cb" d="M23 98H457"/></svg><section><small>0${i+2} &nbsp; / &nbsp; ${role.toUpperCase()}</small><h2>${title}</h2><p>${goal}</p><div class="row"><span>${forces}</span><strong>Open ↗</strong></div></section></a>`).join('')
+const settings={
+ low:'Reinforcements arrive later. Enemy ships wait longer between shots.',
+ medium:'Original balance. Expect steady pressure from ships and submarines.',
+ high:'Earlier attacks. Destroyers fire more often and can intercept missiles.'
+};
+const choices=document.getElementById('choices');
+choices.innerHTML=missions.map(([title,role,goal,forces,path],i)=>`<article>
+<a href="${title}.html?difficulty=medium"><svg viewBox="0 0 480 114" aria-hidden="true"><path fill="#8faec0" d="${path}"/><path stroke="#5be1cb" d="M23 98H457"/></svg>
+<section><small>0${i+2} &nbsp; / &nbsp; ${role.toUpperCase()}</small><h2>${title}</h2><p>${goal}</p>
+<div class="row"><span>${forces}</span><strong>Open ↗</strong></div></section></a>
+<fieldset aria-label="${title} difficulty"><legend>DIFFICULTY</legend>
+${Object.keys(settings).map(key=>`<label><input type="radio" name="level${i}" value="${key}" ${key==='medium'?'checked':''}><span>${key[0].toUpperCase()+key.slice(1)}</span></label>`).join('')}
+</fieldset><p class="setting" aria-live="polite"></p></article>`).join('');
+function syncChoices(){
+ for(const card of choices.children){
+  const key=card.querySelector('input:checked').value;
+  const link=card.querySelector('a');
+  link.search='?difficulty='+key;
+  card.querySelector('.setting').textContent=settings[key]
+ }
+}
+choices.addEventListener('change',syncChoices);
+window.addEventListener('pageshow',syncChoices);
+syncChoices()
 </script></html>

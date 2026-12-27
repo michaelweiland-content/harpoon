@@ -5,7 +5,7 @@ navies.dd.air='Temporary flight deck and retractable shelter · one Ka-27PL assi
 hulls.helix=['air','Kamov Ka-27PL · Helix-A'];
 book.helix=['Helix-A','Shipboard ASW helicopter'];
 function initHelix(host){
- host.deck={remaining:2,next:host.start+150,flight:null}
+ host.deck={remaining:2,next:host.start+challenge.helo,flight:null}
 }
 function deckCycle(host){
  const d=host.deck;

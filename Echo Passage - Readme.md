@@ -4,6 +4,18 @@ Open **index.html** in Finder to choose a mission. Keep it alongside the four ga
 
 Double-click **Echo Passage.html** in Finder. It contains the engine, data, artwork, 3D library and speech. External reference links need an internet connection. **North Atlantic Command.html** remains the original version.
 
+## Difficulty
+
+Choose Low, Medium or High on each card in **index.html**, then click **Open**. Direct links with no difficulty setting start on Medium. The Briefing button shows the active level. To change it, open **Briefing**, select **Difficulty on restart** and press **Restart mission**. Restarting clears existing orders and returns to 06:00.
+
+| Level | Enemy surface and submarine arrivals | Destroyer firing interval | Enemy behaviour |
+|---|---|---|---|
+| Low | 25% later | 20 minutes | Closes to shorter range, breaks off sooner and sends helicopters later. |
+| Medium | Original schedule | 12 minutes | Original scenario balance. |
+| High | 35% earlier | 6 minutes | Seeks gaps in the screen and can engage escorts before reaching the convoy. Submarines close faster. |
+
+The opening contact stays in place. On High each destroyer has two opportunities to intercept incoming missiles, separated by at least 45 simulated seconds. Coordinate attacks through the contact report. These are exercise settings. Your force, weapons, mission objectives and deadline stay the same.
+
 ## Northern Shield · Mission 04
 
 Escort two merchants per column and bring **USS Nimitz** through the amber centre gate by 15:00 UTC. Keep the carrier afloat. She starts in formation. Use Formation to return to the convoy after manoeuvring.

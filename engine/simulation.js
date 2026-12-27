@@ -18,6 +18,15 @@ const course=h=>String(Math.round(h)%360).padStart(3,'0')+'°',coord=p=>lat(p).t
 const stamp=(sec=t)=>new Date((21600+sec)*1000).toISOString().slice(11,19);
 const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const scenario='echo';
+// Exercise pacing and enemy decisions. Equipment, shot budgets and objectives stay fixed.
+const difficultyProfiles={
+ low:{name:'Low',arrival:1.25,decision:180,engage:12,interval:1200,withdraw:65,helo:600,subSpeed:8,subRange:2.5,guardWeight:0},
+ medium:{name:'Medium',arrival:1,decision:90,engage:17,interval:720,withdraw:52,helo:150,subSpeed:12,subRange:4,guardWeight:4},
+ high:{name:'High',arrival:.65,decision:30,engage:24,interval:360,withdraw:35,helo:60,subSpeed:16,subRange:6,guardWeight:8,intercepts:2,engageScreen:true}
+};
+const requestedLevel=typeof location==='undefined'?null:new URLSearchParams(location.search).get('difficulty');
+let difficulty=Object.hasOwn(difficultyProfiles,requestedLevel)?requestedLevel:'medium';
+let challenge=difficultyProfiles[difficulty];
 const carrier=scenario==='carrier',battle=scenario==='battle',twin=scenario!=='echo';
 const flagshipId=carrier?'CVN-68':battle?'BB-61':null;
 const flagship=()=>ships.find(v=>v.id===flagshipId);
@@ -236,7 +245,7 @@ function reset(){
  // C-03 (Slava) was in the Mediterranean. Keep the archive ID reserved.
  buoys=[];
  targets=(carrier?[[0,313,456,0,0],[4100,377,411,1,1],[9600,409,533,2,3]]:battle?[[0,315,469,0,0],[850,349,430,1,1],[7500,378,516,2,3]]:twin?[[0,313,421,0,0],[1800,331,522,1,1],[13300,416,458,2,3]]:[[0,309,442,0,0],[4700,348,505,2,1],[10900,388,415,1,3]]).map(([start,x,y,index,i])=>({...unit('C-0'+(i+1),x,y,270,17),id:'C-0'+(i+1),start,index,sweeps:0,listen:0,last:-9999,known:false,nextDecision:0,ammo:twin?4:2,reload:0}));
- for(const host of targets)initHelix(host);
+ for(const host of targets){host.intercepts=challenge.intercepts||0;host.start=Math.round(host.start*challenge.arrival);initHelix(host)}
  seedBoats();
  targets.push({...unit('A-01',310,388,180,305),id:'A-01',air:true,start:1900,last:-9999,sweeps:0,known:false});
  if(twin)targets.push({...unit('A-02',384,377,180,305),id:'A-02',air:true,start:14600,last:-9999,sweeps:0,known:false});
@@ -399,18 +408,21 @@ function opponent(a,dt){
  if(a.submerged)return boatPatrol(a,dt);
  const m=merchants();if(flagshipId&&flagship().alive)m.push(flagship());if(!m.length)return;
  if(t>=a.nextDecision||!a.prey?.alive){
- a.nextDecision=t+90;
- const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&s.def&&dist(s,v)<10).length*4+v.hp*.06-(v.capital?9:0);
+ a.nextDecision=t+challenge.decision;
+ const score=v=>dist(a,v)+escorts().filter(s=>operational(s)&&s.guard&&s.def&&dist(s,v)<10).length*challenge.guardWeight+v.hp*.06-(v.capital?9:0);
  a.prey=m.sort((x,y)=>score(x)-score(y))[0];
  const threat=escorts().some(s=>dist(a,s)<15);
- a.mode=a.hp<52||!a.ammo?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
+ a.mode=a.hp<challenge.withdraw||!a.ammo?'Withdraw':a.inbound?'Evade':threat&&dist(a,a.prey)>18?'Flank':'Approach'
  }
  deckCycle(a);
- const v=a.prey,side=a.index%2?-1:1;
- const goal=a.mode==='Withdraw'?project(a,bearing(v,a),8):a.mode==='Evade'?project(a,bearing(a,v)+90*side,4):a.mode==='Flank'?project(v,side*110,10):v;
+ const prey=a.prey,side=a.index%2?-1:1;
+ const goal=a.mode==='Withdraw'?project(a,bearing(prey,a),8):a.mode==='Evade'?project(a,bearing(a,prey)+90*side,4):a.mode==='Flank'?project(prey,side*110,10):prey;
  advance(a,goal,a.mode==='Approach'?18:25,dt);
- if(a.ammo&&a.hp>=52&&t>=a.reload&&dist(a,v)<Math.min(17,radarReach(a,v))&&clearPath(a,v)){
- a.known=a.fired=true;a.ammo--;a.reload=t+720;a.nextDecision=t;
+ if(!a.ammo||a.hp<challenge.withdraw||t<a.reload)return;
+ const canEngage=v=>dist(a,v)<Math.min(challenge.engage,radarReach(a,v))&&clearPath(a,v);
+ const v=canEngage(prey)?prey:challenge.engageScreen&&escorts().filter(operational).sort((l,r)=>dist(a,l)-dist(a,r)).find(canEngage);
+ if(v){
+ a.known=a.fired=true;a.ammo--;a.reload=t+challenge.interval;a.nextDecision=t;
  Object.assign(a,{seen:true,fix:{x:a.x,y:a.y},last:t,error:.5});
  rounds.push({x:a.x,y:a.y,to:v,from:a,age:0,weapon:{name:fit(a.id).attack,type:'missile'}});alertSpeed();
  log('WARNING',a.id+' fired '+(a.classified?fit(a.id).attack:'a missile')+' at '+v.name+'!',red);say('Incoming missile.');tone(520,.4,0,940)
@@ -466,6 +478,15 @@ function tick(dt){
   Object.assign(r,project(r,r.course,r.rate*Math.min(dt,r.duration+dt-r.age)));
   if(r.age>=r.duration)resolve(r,dist(r,r.to)<.18&&random()<.65?'Hit':'Miss');
   continue
+ }
+ // On High, a destroyer can engage one incoming missile at a time.
+ if(r.ours&&r.weapon.type==='missile'&&r.to.intercepts&&!r.checked&&dist(r,r.to)<5){
+  r.checked=true;
+  const defender=r.to;
+  if(operational(defender)&&t>=(defender.guardReady||0)){
+   defender.intercepts--;defender.guardReady=t+45;
+   if(random()<.8){resolve(r,'Intercepted');continue}
+  }
  }
  if(!r.ours){
  const s=escorts().find(s=>operational(s)&&s.guard&&s.def&&dist(s,r)<(s.id==='BB-61'?1.5:9));

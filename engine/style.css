@@ -68,3 +68,4 @@
 .wingMembers label{background:#102b3d;border:1px solid #345566;border-radius:6px;padding:9px;cursor:pointer;font-size:13px}
 .wingMembers label:has(:checked){border-color:#60cfbb;color:#83f4db}
 .wingMembers input{accent-color:#71e9cc}
+.challengeChoice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;padding:12px;background:#102c3e;border-radius:8px;color:#bcd5e6}.challengeChoice select{padding:7px;background:#071722;color:#79f1d0;border:1px solid #527184;border-radius:5px}

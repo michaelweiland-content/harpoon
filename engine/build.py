@@ -70,5 +70,5 @@ for number,(key,name,summary) in enumerate(missions,2):
   page=page.replace('Fictional NATO convoy.', 'Fictional NATO exercise. '+orders+' Both columns face surface and submarine contacts.')
   if key=='carrier':page=page.replace('Click Attack C-01, then Start.', 'Launch an Intruder and assign C-01, then Start.')
  menu='<nav class="scenarioNav">'+''.join(f'<a class="scenarioLink" href="{title}.html" target="_blank" rel="noopener">{title} ↗<small>{goal}</small></a>' for k,title,goal in missions if k!=key)+'</nav>'
- page=page.replace('<div class=row><button id=restart>', menu+'<div class=row><button id=restart>')
+ page=page.replace('<div class=row><button id=restart>', menu+'<label class="challengeChoice">Difficulty on restart <select id="levelChoice"><option value="low">Low · slower attacks</option><option value="medium">Medium · standard</option><option value="high">High · aggressive attacks</option></select></label><div class=row><button id=restart>')
  (root.parent/(name+'.html')).write_text(page)

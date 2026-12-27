@@ -227,6 +227,7 @@ function ui(){
  targetMenu();defenceUI(selected);
  const s=selected,a=focus,patrol=!!s.kind,armed=s.escort||patrol;
  renderDeck($('flightDeck'),s);
+ $('help').textContent='Briefing · '+challenge.name;
  $('clock').textContent=stamp();$('date').textContent=t>=64800?'15 OCT 1986':'14 OCT 1986';
  $('play').textContent=run?'Ⅱ Pause':started?'▶ Resume':'▶ Start';$('status').textContent=run?'● '+speed+'×':finished?'Complete':'Ⅱ Paused';$('status').className=run?'mint':'amber';$('play').disabled=finished||!!shot?.demo;
  $('state').textContent=casualty(s)|| (s.evading>t?'Evading':patrol?s.mode:s.goal?'Independent':s.manual?'Manual speed':s.escort?'Formation':'Convoy');
@@ -468,14 +469,23 @@ function oceanPanel(){
 }
 $('ocean').onclick=oceanPanel;
 const info=`<p>14 October 1986 · Iceland Basin · Fictional NATO convoy. HMS Conqueror (S48) is attached to the convoy screen. Open Keflavík to prepare two P-3Cs for patrol or strike. Open Loadout in Launch / Patrols or Keflavík to choose weapons before launch. Changes take time after Start. Aircraft stay off the chart until launched. The contact report lets you assign two units together and cancel each queued order separately. Select HMS Broadsword and click Launch Lynx HAS.2 to take command of its helicopter. Each American frigate is assigned one exercise SH-60B with Mk 46 torpedoes and sonobuoys. Deck orders let you choose a loadout or launch to a point. VP-8 flies from Keflavík. Only that squadron deployment is verified here. Other assignments are exercise assumptions. See each unit’s October record in the guide. Bring at least two merchants to Gate Echo within nine simulated hours. Escorts follow automatically. The crossing takes roughly six hours, or two minutes at 180× before alerts.</p><p><b>Start here.</b> Click Attack C-01, then Start. Orders wait for a fresh hostile track in range. A hit may only damage the ship. Guard and air attacks share each frigate’s two simulated air-defence shots. Click a contact for the nearest eligible units. Launch &amp; attack sends a standby aircraft. A detected torpedo slows time to 1×. Select the warning to take command. Auto evade turns the threatened ship for three simulated minutes. Towed decoys are for acoustic threats only. Shot counts are game allowances. Select a patrol photograph for its equipment record. Select a damaged merchant and open Damage to prioritise repairs.</p><p><b>Search.</b> Green shows nominal radar cover, violet direct listening, amber attack range and blue defence. Sonar and radar together suggest a class. Open Ocean for distant acoustic bands. In Patrols, choose a contact and press Attack beside HMS Conqueror, Lynx or Orion. The unit moves to investigate, fires once after hostile identification and loiters for new orders if airborne. Empty aircraft remain on station. Recall brings them home. Bingo fuel automatically overrides orders, allowing for flight home, approach and a simulated 15-minute Lynx or 30-minute Orion reserve. Recall cancels a pending attack. Stores are limited for the mission. Weather shows a simulated moving front and possible distant sonar bands in violet.</p><p><b>Submarines.</b> Listen for S tracks. Choose one in Track to select an ASW weapon. Continuous sonar reports can confirm hostility. Escorts must close under your orders. The Lynx must load its torpedoes before launch and relies on shared fixes or exposed masts. Orion can drop buoys or fly low for magnetic cues. Guard only intercepts missiles.</p><p><b>Navigation.</b> Drag or scroll the chart. ⊙ shows the region. ⌖ returns home. Speed overrides formation pace for any ship. Auto restores normal pace. Select any unit from the command menu, roster or chart. Use Deploy or Set course and click the sea. Set speed, depth or altitude, sensors and weapon directly. Locate centres the unit. Use Recall to return. A queued attack keeps its weapon until cancelled. Space pauses, A attacks and Esc cancels. New contacts slow fast time to 60×.</p><small>Fictional exercise · Historical reference ships · Abstract sensors, ranges and combat · Natural Earth, NOAA ETOPO1 and WOA23 · Kokoro voices · Three.js</small>`;
-$('help').onclick=()=>{if(shot?.demo)closeShot();if(!finished){resume=run;run=false;ui();$('details').innerHTML=info;$('title').textContent='Echo Passage'}$('brief').showModal()};
+$('help').onclick=()=>{$('levelChoice').value=difficulty;if(shot?.demo)closeShot();if(!finished){resume=run;run=false;ui();$('details').innerHTML=info;$('title').textContent='Echo Passage'}$('brief').showModal()};
 $('brief').onclose=()=>{if(!finished&&!document.hidden)run=resume;ui()};
 $('closeBrief').onclick=()=>$('brief').close();
-$('restart').onclick=()=>{resume=false;$('brief').close();reset()};
+$('restart').onclick=()=>{
+ difficulty=$('levelChoice').value;
+ challenge=difficultyProfiles[difficulty];
+ try{
+  const url=new URL(location.href);
+  url.searchParams.set('difficulty',difficulty);
+  history.replaceState(null,'',url)
+ }catch{} // Local file viewers can restrict history updates.
+ resume=false;$('brief').close();reset()
+};
 function end(){
  closeShot(true);finished=true;$('demo').disabled=true;resume=run=false;
  const result=missionResult(),n=laneStatus().map(g=>g.name+' '+g.through+'/3').join(' · ');
- ui();$('title').textContent=result;
+ ui();$('levelChoice').value=difficulty;$('title').textContent=result+' · '+challenge.name;
  $('details').innerHTML='<p>'+n+' through · '+(flagshipId?flagship().name+' '+Math.ceil(flagship().hp)+'% · '+destroyedShips()+' destroyers sunk · ':'')+merchants().length+' afloat · '+stamp()+' UTC</p><small>Opposing units · Exercise reveal</small><p>'+targets.filter(v=>v.start<=t).map(v=>v.id+' · '+hulls[v.helix?'helix':v.air?'A-01':v.id][1]+' · '+(v.departed?'Departed':!v.alive?v.air?'Destroyed':'Sunk':v.hp<100?'Damaged':'Intact')).join('<br>')+'</p><p>Open the operations log after closing this report, or restart to play again.</p>';say(result);$('brief').showModal()
 }
 document.onkeydown=e=>{if(document.querySelector('dialog[open]')||e.target.tagName==='SELECT')return;if(shot&&e.key==='Escape'){closeShot();return}if(shot?.demo)return;if(e.code==='KeyA'&&!e.repeat)$('fire').click();if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}if(e.key==='Escape')cancel()};

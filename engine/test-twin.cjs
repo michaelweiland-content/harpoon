@@ -8,6 +8,22 @@ try{
 vm.runInNewContext(script.slice(0,script.lastIndexOf('reset();new ResizeObserver'))+`
 home=chart=draw=film=rumble=alertSpeed=tone=log=silence=closeShot=()=>{};
 reset();S=3;unlock=()=>{};
+assert.equal(difficulty,'medium');
+const standard=targets[1].start;
+for(const level of ['low','high','medium']){
+ $('levelChoice').value=level;$('restart').onclick();
+ assert.equal(difficulty,level);
+ assert.equal(targets[1].start,Math.round(standard*difficultyProfiles[level].arrival));
+ assert.equal(targets[0].deck.next,difficultyProfiles[level].helo);
+ assert.equal($('help').textContent,'Briefing · '+difficultyProfiles[level].name);
+ const ship=targets[0],victim=merchants()[0];
+ Object.assign(ship,project(victim,90,8));
+ opponent(ship,1);
+ assert.equal(ship.intercepts,level==='high'?2:0);
+ assert.equal(ship.reload,difficultyProfiles[level].interval);
+ assert.equal(rounds.length,1);
+}
+reset();
 assert.equal(assets.filter(seahawk).length,twin?3:1);
 assert(fleetModel('seahawk').length>0);
 for(const id of escorts().filter(v=>v.id.startsWith('FFG-')).map(v=>v.id)){

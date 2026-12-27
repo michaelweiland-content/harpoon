@@ -39,7 +39,7 @@ function submarineFile(v){
 }
 function seedBoats(){
  for(const [id,x,y,start,z] of twin?[['S-01',307,506,180,95],['S-02',370,448,6100,135],['S-03',405,425,10800,110]]:[['S-01',302,481,300,95],['S-02',379,442,6500,135]]){
-  targets.push({...unit(id,x,y,270,8),id,start,submerged:true,depth:z,listen:0,last:-9999,known:false,ammo:id==='S-02'?0:1})
+  targets.push({...unit(id,x,y,270,8),id,start:Math.round(start*challenge.arrival),submerged:true,depth:z,listen:0,last:-9999,known:false,ammo:id==='S-02'?0:1})
  }
 }
 const compatible=(s,a,i=s.mount)=>!!a&&loadout(s,i).type!=='support'&&(a.air?loadout(s,i).type==='sam':loadout(s,i).type!=='sam'&&!!a.submerged===(loadout(s,i).type==='asw'));
@@ -85,8 +85,8 @@ function boatPatrol(a,dt){
  a.depth+=Math.sign(z-a.depth)*Math.min(dt,Math.abs(z-a.depth));
  a.mast=a.mast&&a.depth<=12;
  const goal=fleeing?project(a,bearing(prey,a),6):delta?{x:317,y:471}:prey;
- advance(a,goal,fleeing?17:delta?9:12,dt);
- if(a.ammo&&!fleeing&&dist(a,prey)<4&&clearPath(a,prey)){
+ advance(a,goal,fleeing?17:delta?9:challenge.subSpeed,dt);
+ if(a.ammo&&!fleeing&&dist(a,prey)<challenge.subRange&&clearPath(a,prey)){
   a.ammo--;a.fired=a.known=true;
   launchThreat(a,prey,'53-65K',true)
  }
